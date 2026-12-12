@@ -33,6 +33,12 @@
 <meta name="theme-color" content="#04060c" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#04060c" media="(prefers-color-scheme: dark)">
 <title>티노의 MGEX 라이트</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="MGEX">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="fonts/pretendard/pretendard.css">
 <style>
   /* ===== 디자인 토큰: 어두운 우주 계기판 (늘 어두운 화면) ===== */
@@ -368,6 +374,7 @@
       <div class="map" id="liveMap"></div>
     </div>
     <button class="cta" id="btnConnect">연결하기</button>
+    <button class="textbtn hidden" id="btnPick">다른 킷 고르기</button>
   </div>
 
   <!-- ===== 컬러 ===== -->
@@ -733,54 +740,168 @@
   function primeEdit() { if (!editPrimed && writeChar) { send(P.editOpen()); send(P.pfx(0x01)); editPrimed = true; } }
 
   const hasBT = 'bluetooth' in navigator;
-  function setStatus(state, name) {
-    const on = state === 'on';
-    $('heroTitle').textContent = on ? (name + '\n연결됐어요') : state === 'busy' ? '연결하고 있어요' : '킷을 연결해 주세요';
+  // 마지막 킷 기억 · 끊기면 자동 재연결
+  const LAST_KEY = 'tino.mgex.lastDevice.v1';
+  const canRemember = hasBT && typeof navigator.bluetooth.getDevices === 'function';
+  const RETRY_WAIT = [1, 2, 4, 8, 15, 30]; // 초
+  let remembered = null, forceChooser = false, manualOff = false, connecting = false, gen = 0, retryTimer = null, retryN = 0;
+  const bound = new WeakSet();
+  function withTimeout(p, ms, msg) {
+    let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new Error(msg)), ms); })]).finally(() => clearTimeout(t));
+  }
+  function setStatus(state, name, extra) {
+    const on = state === 'on', retry = state === 'retry', busy = state === 'busy';
+    const useLast = !!remembered && !forceChooser;
+    $('heroTitle').textContent = on ? (name + '\n연결됐어요') : retry ? '다시 연결하고 있어요' : busy ? (extra === 'auto' ? '지난번 킷에 연결하고 있어요' : '연결하고 있어요') : '킷을 연결해 주세요';
     $('heroTitle').style.whiteSpace = 'pre-line';
-    $('heroSub').textContent = on ? '색이나 효과를 고르면 바로 바뀌어요' : state === 'busy' ? '목록에서 632-로 시작하는 기기를 고르세요' : (hasBT ? '킷 전원을 켜고 파란 불이 깜빡일 때 연결하기를 누르세요' : '지금은 미리보기만 할 수 있어요');
-    $('btnConnect').classList.toggle('hidden', on);
+    $('heroSub').textContent = on ? '색이나 효과를 고르면 바로 바뀌어요'
+      : retry ? (extra ? `연결이 끊겨서 ${extra}초 뒤 다시 시도해요 (${retryN}/${RETRY_WAIT.length})` : `킷을 찾고 있어요 (${retryN}/${RETRY_WAIT.length})`)
+      : busy ? (extra === 'auto' || extra === 'last' ? '킷 전원이 켜져 있으면 곧 연결돼요' : '목록에서 632-로 시작하는 기기를 고르세요')
+      : !hasBT ? '지금은 미리보기만 할 수 있어요'
+      : useLast ? '킷 전원을 켜고 다시 연결하기를 누르세요'
+      : '킷 전원을 켜고 파란 불이 깜빡일 때 연결하기를 누르세요';
+    $('btnConnect').classList.toggle('hidden', on || retry);
     $('btnConnect').disabled = state !== 'off' || !hasBT;
-    $('btnConnect').textContent = state === 'busy' ? '연결 중…' : '연결하기';
-    $('btnDisconnect').classList.toggle('hidden', !on);
+    $('btnConnect').textContent = busy ? '연결 중…' : useLast ? '다시 연결하기' : '연결하기';
+    $('btnPick').classList.toggle('hidden', !(hasBT && useLast && (state === 'off' || (busy && extra === 'auto'))));
+    $('btnDisconnect').classList.toggle('hidden', !(on || retry));
+    $('btnDisconnect').lastElementChild.textContent = retry ? '그만하기' : '연결 끊기';
+  }
+  function serviceList() { return settings.service.split(',').map(x => x.trim()).filter(Boolean).map(normUuid); }
+  // 고른 킷에 GATT로 붙고 쓰기·알림 특성을 준비해요
+  async function openGatt(dev, myGen, ms, label) {
+    if (!bound.has(dev)) { dev.addEventListener('gattserverdisconnected', onDisconnected); bound.add(dev); }
+    device = dev;
+    const svcs = serviceList();
+    const server = await withTimeout(dev.gatt.connect(), ms, '킷이 응답하지 않아요');
+    if (myGen !== gen) { try { dev.gatt.disconnect(); } catch (e) {} throw new Error('연결을 멈췄어요'); }
+    let service = null;
+    for (const s of svcs) { try { service = await server.getPrimaryService(s); break; } catch (e) {} }
+    if (!service) throw new Error('설정한 서비스 UUID를 이 기기에서 찾지 못했어요. 설정 탭에서 UUID를 확인하세요.');
+    writeChar = await service.getCharacteristic(normUuid(settings.write));
+    try {
+      const n = await service.getCharacteristic(normUuid(settings.notify));
+      await n.startNotifications();
+      n.addEventListener('characteristicvaluechanged', e => log('RX ' + hexs(new Uint8Array(e.target.value.buffer)), 'rx'));
+    } catch (e) { log('알림을 받을 수 없어요: ' + e.message, 'err'); }
+    if (myGen !== gen) { cleanup(); try { dev.gatt.disconnect(); } catch (e) {} throw new Error('연결을 멈췄어요'); }
+    editPrimed = false; lastSent = null;
+    remembered = dev; forceChooser = false; retryN = 0;
+    store.set(LAST_KEY, JSON.stringify({ id: dev.id, name: dev.name || '' }));
+    log((label || '연결됨') + ': ' + (dev.name || dev.id));
+    setStatus('on', dev.name || 'LED 킷');
+    toast(label || '연결됐어요');
+    send(P.init());
+  }
+  // 기억한 킷에 목록 없이 다시 붙어요. 바로 안 되면 킷 신호를 기다렸다가 한 번 더 시도해요
+  async function reconnectTo(dev, myGen, label) {
+    try { await openGatt(dev, myGen, 6000, label); }
+    catch (e) {
+      if (myGen !== gen) throw e;
+      cleanup(); try { dev.gatt.disconnect(); } catch (_) {}
+      if (typeof dev.watchAdvertisements !== 'function') throw e;
+      const ac = new AbortController();
+      try {
+        await withTimeout(new Promise((res, rej) => {
+          dev.addEventListener('advertisementreceived', res, { once: true });
+          dev.watchAdvertisements({ signal: ac.signal }).catch(rej);
+        }), 10000, '킷 신호를 찾지 못했어요');
+      } finally { ac.abort(); }
+      await openGatt(dev, myGen, 10000, label);
+    }
   }
   async function connect() {
     settings = readForm();
-    const svcs = settings.service.split(',').map(x => x.trim()).filter(Boolean).map(normUuid);
+    stopRetry(); manualOff = false;
+    const myGen = ++gen;
+    if (remembered && !forceChooser) {
+      const dev = remembered;
+      connecting = true; setStatus('busy', dev.name, 'last');
+      try { await reconnectTo(dev, myGen, '연결됐어요'); }
+      catch (e) {
+        if (myGen !== gen) return;
+        log('기억한 킷에 다시 붙지 못했어요: ' + e.message, 'err');
+        cleanup(); forceChooser = true; setStatus('off');
+        toast('기억한 킷을 못 찾았어요. 한 번 더 누르면 목록에서 고를 수 있어요');
+      } finally { if (myGen === gen) connecting = false; }
+      return;
+    }
+    const svcs = serviceList();
     const filters = [];
     if (settings.namePrefix) filters.push({ namePrefix: settings.namePrefix });
     if (settings.advertised) filters.push({ services: [normUuid(settings.advertised)] });
     const opts = filters.length ? { filters, optionalServices: svcs } : { acceptAllDevices: true, optionalServices: svcs };
     setStatus('busy');
     try {
-      device = await navigator.bluetooth.requestDevice(opts);
-      device.addEventListener('gattserverdisconnected', onDisconnected);
-      const server = await device.gatt.connect();
-      let service = null;
-      for (const s of svcs) { try { service = await server.getPrimaryService(s); break; } catch (e) {} }
-      if (!service) throw new Error('설정한 서비스 UUID를 이 기기에서 찾지 못했어요. 설정 탭에서 UUID를 확인하세요.');
-      writeChar = await service.getCharacteristic(normUuid(settings.write));
-      try {
-        const n = await service.getCharacteristic(normUuid(settings.notify));
-        await n.startNotifications();
-        n.addEventListener('characteristicvaluechanged', e => log('RX ' + hexs(new Uint8Array(e.target.value.buffer)), 'rx'));
-      } catch (e) { log('알림을 받을 수 없어요: ' + e.message, 'err'); }
-      editPrimed = false; lastSent = null;
-      log('연결됨: ' + (device.name || device.id));
-      setStatus('on', device.name || 'LED 킷');
-      toast('연결됐어요');
-      send(P.init());
+      const dev = await navigator.bluetooth.requestDevice(opts);
+      connecting = true;
+      await openGatt(dev, myGen, 15000, '연결됐어요');
     } catch (e) {
+      if (myGen !== gen) return;
       let msg = e.message;
       if (e.name === 'NotFoundError') msg = '기기 선택을 취소했어요';
       else if (e.name === 'SecurityError') msg = '이 화면에서는 블루투스가 막혀 있어요. https 주소로 열어 주세요';
       log('연결 실패: ' + msg, 'err'); toast(msg);
-      cleanup(); setStatus('off');
-    }
+      cleanup(); try { if (device && device.gatt.connected) device.gatt.disconnect(); } catch (_) {}
+      setStatus('off');
+    } finally { if (myGen === gen) connecting = false; }
   }
   function cleanup() { writeChar = null; queue.length = 0; keyed.clear(); }
-  function onDisconnected() { log('연결이 끊겼어요.'); cleanup(); setStatus('off'); }
+  function stopRetry() { clearTimeout(retryTimer); retryTimer = null; retryN = 0; }
+  function scheduleRetry() {
+    if (retryN >= RETRY_WAIT.length) {
+      stopRetry(); setStatus('off');
+      log('킷을 찾지 못해 다시 연결을 멈췄어요.', 'err'); toast('킷을 찾지 못해 다시 연결을 멈췄어요');
+      return;
+    }
+    const wait = RETRY_WAIT[retryN++];
+    setStatus('retry', remembered.name, wait);
+    const myGen = ++gen;
+    retryTimer = setTimeout(async () => {
+      retryTimer = null;
+      if (myGen !== gen || manualOff) return;
+      connecting = true; setStatus('retry', remembered.name, 0);
+      try { await reconnectTo(remembered, myGen, '다시 연결됐어요'); }
+      catch (e) {
+        if (myGen !== gen || manualOff) return;
+        log('다시 연결 실패: ' + e.message, 'err');
+        cleanup(); connecting = false; scheduleRetry();
+      } finally { if (myGen === gen) connecting = false; }
+    }, wait * 1000);
+  }
+  function onDisconnected(e) {
+    if (e && e.target !== device) return;
+    if (connecting) return; // 연결을 시도하는 중에 생긴 끊김은 그 시도가 처리해요
+    cleanup();
+    if (manualOff || !remembered) { log('연결이 끊겼어요.'); setStatus('off'); return; }
+    log('연결이 끊겼어요. 다시 연결해 볼게요.', 'err');
+    scheduleRetry();
+  }
   $('btnConnect').onclick = connect;
-  $('btnDisconnect').onclick = () => { stopShow(); if (device && device.gatt.connected) device.gatt.disconnect(); else onDisconnected(); };
+  $('btnPick').onclick = () => { forceChooser = true; connect(); };
+  $('btnDisconnect').onclick = () => {
+    manualOff = true; gen++; connecting = false; stopRetry(); stopShow();
+    if (device && device.gatt.connected) device.gatt.disconnect();
+    cleanup(); log('연결을 끊었어요.'); setStatus('off');
+  };
+  // 페이지를 열면 지난번 킷이 있는지 보고, 브라우저가 허락하면 바로 붙어 봐요
+  async function autoConnect() {
+    if (!canRemember) return;
+    let info = null; try { info = JSON.parse(store.get(LAST_KEY) || 'null'); } catch (e) {}
+    if (!info || !info.id) return;
+    let dev = null;
+    try { dev = (await navigator.bluetooth.getDevices()).find(d => d.id === info.id) || null; } catch (e) {}
+    if (!dev || remembered || connecting || writeChar) return;
+    remembered = dev;
+    const myGen = ++gen;
+    connecting = true; setStatus('busy', dev.name, 'auto');
+    try { await reconnectTo(dev, myGen, '지난번 킷에 연결됐어요'); }
+    catch (e) {
+      if (myGen !== gen) return;
+      log('지난번 킷에 자동으로 붙지 못했어요: ' + e.message);
+      cleanup(); setStatus('off');
+    } finally { if (myGen === gen) connecting = false; }
+  }
 
   // ================= LED 맵 =================
   const SILHOUETTE = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke="rgba(150,165,200,.16)" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round">
@@ -1207,6 +1328,7 @@
   document.querySelectorAll('input[type=range]').forEach(paintRange);
   setStatus('off');
   showLive(fill([255, 255, 255]), '미리보기');
+  autoConnect();
 })();
 </script>
 </body>
