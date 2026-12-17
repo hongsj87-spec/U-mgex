@@ -164,7 +164,7 @@
   .stage .tag::before{content:"";display:inline-block;vertical-align:middle;margin:-2px 8px 0 0;width:5px;height:5px;transform:rotate(45deg);
     background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 1.6s ease-in-out infinite}
   .map{position:relative;width:min(64%,240px);aspect-ratio:26/34;margin:14px auto 0;z-index:2}
-  .map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 3px rgba(62,240,255,.4))}
   /* 발밑 투사 링 */
   .map::before{content:"";position:absolute;left:4%;right:4%;bottom:-4%;height:9%;border-radius:50%;pointer-events:none;
     border:1px solid rgba(62,240,255,.55);box-shadow:0 0 14px rgba(62,240,255,.45),inset 0 0 18px rgba(62,240,255,.25);
@@ -175,17 +175,19 @@
   /* ===== LED: 빛나는 점 =====
      --c 빛 색, --core 가운데 하얗게 달아오른 색, --edge 바깥 번짐 색, --a 세기(0~1) */
   .led{position:absolute;transform:translate(-50%,-50%);width:12.5%;aspect-ratio:1;border-radius:50%;padding:0;
-    --c:#000;--core:#000;--edge:#000;--a:0;background:none}
-  .led::before{content:"";position:absolute;inset:-115%;border-radius:50%;pointer-events:none;opacity:var(--a);mix-blend-mode:screen;
+    --c:#000;--core:#000;--edge:#000;--a:0;background:none;box-shadow:inset 0 0 0 1px rgba(120,220,255,.16)}
+  /* 번짐과 가로 빛줄기 */
+  .led::before{content:"";position:absolute;inset:-100%;border-radius:50%;pointer-events:none;opacity:var(--a);mix-blend-mode:screen;
     background:
-      linear-gradient(90deg,transparent 8%,color-mix(in srgb,var(--edge) 70%,transparent) 50%,transparent 92%) center/100% 1.5px no-repeat,
-      radial-gradient(circle,color-mix(in srgb,var(--c) 75%,transparent) 0%,color-mix(in srgb,var(--edge) 30%,transparent) 22%,color-mix(in srgb,var(--edge) 9%,transparent) 42%,transparent 66%);
+      linear-gradient(90deg,transparent 22%,color-mix(in srgb,var(--edge) 75%,transparent) 50%,transparent 78%) center/100% 1px no-repeat,
+      radial-gradient(circle,color-mix(in srgb,var(--c) 60%,transparent) 0%,color-mix(in srgb,var(--edge) 24%,transparent) 13%,color-mix(in srgb,var(--edge) 7%,transparent) 30%,transparent 56%);
     transition:opacity .2s}
-  .led::after{content:"";position:absolute;inset:16%;border-radius:50%;pointer-events:none;
-    background:radial-gradient(circle at 50% 46%,#05080f 0 40%,#0b1424 70%);
-    box-shadow:inset 0 0 0 1px rgba(120,220,255,.3)}
-  .led.lit::after{background:radial-gradient(circle at 50% 44%,#fff 0 16%,var(--core) 34%,var(--c) 64%,color-mix(in srgb,var(--c) 55%,#000) 100%);
-    box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 60%,#fff),0 0 6px 1px var(--c),0 0 16px 2px color-mix(in srgb,var(--edge) 70%,transparent)}
+  /* 가운데 렌즈 */
+  .led::after{content:"";position:absolute;inset:31%;border-radius:50%;pointer-events:none;
+    background:#060a13;box-shadow:inset 0 0 0 1px rgba(120,220,255,.35)}
+  .led.lit{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--edge) 45%,transparent)}
+  .led.lit::after{background:radial-gradient(circle,#fff 0 28%,var(--core) 48%,var(--c) 78%,color-mix(in srgb,var(--c) 60%,#000) 100%);
+    box-shadow:0 0 3px 1px color-mix(in srgb,var(--c) 85%,#fff),0 0 10px 2px color-mix(in srgb,var(--edge) 65%,transparent)}
   .led:active:not(:disabled){transform:translate(-50%,-50%) scale(.9)}
   .led.picked{outline:1.5px solid var(--cyan);outline-offset:2px;box-shadow:0 0 12px rgba(62,240,255,.8)}
 
@@ -329,7 +331,8 @@
   .pip.show{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
   .pip .map{width:100%;height:100%;margin:0}
   .pip .map::before,.pip .map::after{display:none}
-  .pip .led::before{inset:-70%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 70%,transparent),transparent 65%)}
+  .pip .led::before{inset:-60%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 60%,transparent),transparent 60%)}
+  .pip .led{box-shadow:none}
 
   /* ===== 컬러휠 ===== */
   .wheelbox{position:relative;width:min(100%,272px);aspect-ratio:1;margin:6px auto 0}

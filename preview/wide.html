@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>펼친 화면 확인</title>
+<style>body{margin:0;background:#222;padding:12px;font:12px sans-serif;color:#aaa}iframe{border:0;background:#000;display:block}</style></head><body>
+<div id="l">펼친 화면 840 x 760</div><iframe id="f" width="840" height="760"></iframe>
+<script>const q=location.search.slice(1)||'./';document.getElementById('f').src=q;document.getElementById('l').textContent+=' · '+q</script>
+</body></html>
