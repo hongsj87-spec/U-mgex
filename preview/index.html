@@ -163,7 +163,7 @@
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .stage .tag::before{content:"";display:inline-block;vertical-align:middle;margin:-2px 8px 0 0;width:5px;height:5px;transform:rotate(45deg);
     background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 1.6s ease-in-out infinite}
-  .map{position:relative;width:min(64%,240px);aspect-ratio:26/34;margin:14px auto 0;z-index:2}
+  .map{position:relative;width:min(70%,260px);aspect-ratio:26/34;margin:14px auto 0;z-index:2}
   .map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 3px rgba(62,240,255,.4))}
   /* 발밑 투사 링 */
   .map::before{content:"";position:absolute;left:4%;right:4%;bottom:-4%;height:9%;border-radius:50%;pointer-events:none;
@@ -174,7 +174,7 @@
 
   /* ===== LED: 빛나는 점 =====
      --c 빛 색, --core 가운데 하얗게 달아오른 색, --edge 바깥 번짐 색, --a 세기(0~1) */
-  .led{position:absolute;transform:translate(-50%,-50%);width:12.5%;aspect-ratio:1;border-radius:50%;padding:0;
+  .led{position:absolute;transform:translate(-50%,-50%);width:9.5%;aspect-ratio:1;border-radius:50%;padding:0;
     --c:#000;--core:#000;--edge:#000;--a:0;background:none;box-shadow:inset 0 0 0 1px rgba(120,220,255,.16)}
   /* 번짐과 가로 빛줄기 */
   .led::before{content:"";position:absolute;inset:-100%;border-radius:50%;pointer-events:none;opacity:var(--a);mix-blend-mode:screen;
@@ -715,15 +715,15 @@
 
   // LED 위치 (정면 기준, 화면 왼쪽 = '왼쪽'). dev = 통신용 번호
   const LEDS = [
-    { dev: 17, x: 50, y: 7,  part: '머리' },       { dev: 13, x: 50, y: 18, part: '목' },
-    { dev: 15, x: 22, y: 27, part: '왼쪽 어깨' },  { dev: 14, x: 39, y: 29, part: '왼쪽 가슴' },
-    { dev: 10, x: 61, y: 29, part: '오른쪽 가슴' }, { dev: 11, x: 78, y: 27, part: '오른쪽 어깨' },
-    { dev: 9,  x: 50, y: 40, part: '배' },
-    { dev: 16, x: 13, y: 47, part: '왼쪽 팔뚝' },  { dev: 8,  x: 40, y: 50, part: '왼쪽 허리' },
-    { dev: 7,  x: 60, y: 50, part: '오른쪽 허리' }, { dev: 12, x: 87, y: 47, part: '오른쪽 팔뚝' },
-    { dev: 4,  x: 38, y: 64, part: '왼쪽 허벅지' }, { dev: 3,  x: 62, y: 64, part: '오른쪽 허벅지' },
-    { dev: 5,  x: 34, y: 78, part: '왼쪽 무릎' },  { dev: 2,  x: 66, y: 78, part: '오른쪽 무릎' },
-    { dev: 6,  x: 31, y: 92, part: '왼쪽 발' },    { dev: 1,  x: 69, y: 92, part: '오른쪽 발' }
+    { dev: 17, x: 50.0, y: 8.2,  part: '머리' },       { dev: 13, x: 50.0, y: 17.6, part: '목' },
+    { dev: 15, x: 25.4, y: 18.2, part: '왼쪽 어깨' },  { dev: 14, x: 43.5, y: 24.7, part: '왼쪽 가슴' },
+    { dev: 10, x: 56.5, y: 24.7, part: '오른쪽 가슴' }, { dev: 11, x: 74.6, y: 18.2, part: '오른쪽 어깨' },
+    { dev: 9, x: 50.0, y: 35.6, part: '배' },
+    { dev: 16, x: 22.7, y: 43.2, part: '왼쪽 팔뚝' },  { dev: 8, x: 43.8, y: 42.6, part: '왼쪽 허리' },
+    { dev: 7, x: 56.2, y: 42.6, part: '오른쪽 허리' }, { dev: 12, x: 77.3, y: 43.2, part: '오른쪽 팔뚝' },
+    { dev: 4, x: 43.5, y: 57.6, part: '왼쪽 허벅지' }, { dev: 3, x: 56.5, y: 57.6, part: '오른쪽 허벅지' },
+    { dev: 5, x: 43.1, y: 71.8, part: '왼쪽 무릎' },  { dev: 2, x: 56.9, y: 71.8, part: '오른쪽 무릎' },
+    { dev: 6, x: 41.2, y: 92.9, part: '왼쪽 발' },    { dev: 1, x: 58.8, y: 92.9, part: '오른쪽 발' }
   ];
   const MIRROR = { 15: 11, 11: 15, 14: 10, 10: 14, 16: 12, 12: 16, 8: 7, 7: 8, 4: 3, 3: 4, 5: 2, 2: 5, 6: 1, 1: 6 };
   const G = {
@@ -1011,40 +1011,14 @@
   // ================= LED 맵 =================
   const SILHOUETTE = `<svg viewBox="0 0 260 340" preserveAspectRatio="none" aria-hidden="true">
     <g fill="rgba(11,19,34,.94)" stroke="rgba(62,240,255,.6)" stroke-width="1.2" stroke-linejoin="round">
-      <g>
-        <path d="M80 72 56 68 34 80 32 108 58 116 78 100z"/>
-        <path d="M40 112 56 116 52 138 36 136z"/>
-        <path d="M24 138 52 140 48 182 22 180z"/>
-        <path d="M26 184 46 184 44 200 34 204 28 198z"/>
-        <path d="M90 192 120 192 116 240 86 240z"/>
-        <path d="M78 244 110 244 106 268 92 278 80 270z"/>
-        <path d="M82 280 104 274 101 304 79 304z"/>
-        <path d="M66 304 104 304 106 326 60 326z"/>
-      </g>
-      <g transform="matrix(-1 0 0 1 260 0)">
-        <path d="M80 72 56 68 34 80 32 108 58 116 78 100z"/>
-        <path d="M40 112 56 116 52 138 36 136z"/>
-        <path d="M24 138 52 140 48 182 22 180z"/>
-        <path d="M26 184 46 184 44 200 34 204 28 198z"/>
-        <path d="M90 192 120 192 116 240 86 240z"/>
-        <path d="M78 244 110 244 106 268 92 278 80 270z"/>
-        <path d="M82 280 104 274 101 304 79 304z"/>
-        <path d="M66 304 104 304 106 326 60 326z"/>
-      </g>
-      <path d="M130 0 134 12 126 12z"/>
-      <path d="M116 12 144 12 150 24 146 42 114 42 110 24z"/>
-      <path d="M120 44 140 44 146 70 114 70z"/>
-      <path d="M92 72 168 72 182 94 168 124 92 124 78 94z"/>
-      <path d="M108 126 152 126 148 150 112 150z"/>
-      <path d="M92 152 168 152 172 180 150 186 130 192 110 186 88 180z"/>
-      <path d="M122 182 138 182 134 202 126 202z"/>
+      <g><path d="M88 57 78 44 56 39 44 57 48 82 70 86 86 74z"/><path d="M54 88 70 88 68 122 52 122z"/><path d="M48 125 72 125 69 170 47 168z"/><path d="M50 172 68 172 66 188 58 194 51 188z"/><path d="M100 154 127 160 124 228 103 230z"/><path d="M98 232 126 232 122 252 112 259 100 252z"/><path d="M102 261 122 258 121 290 117 304 104 304 100 284z"/><path d="M92 306 122 306 125 326 86 326z"/></g>
+      <g transform="matrix(-1 0 0 1 260 0)"><path d="M88 57 78 44 56 39 44 57 48 82 70 86 86 74z"/><path d="M54 88 70 88 68 122 52 122z"/><path d="M48 125 72 125 69 170 47 168z"/><path d="M50 172 68 172 66 188 58 194 51 188z"/><path d="M100 154 127 160 124 228 103 230z"/><path d="M98 232 126 232 122 252 112 259 100 252z"/><path d="M102 261 122 258 121 290 117 304 104 304 100 284z"/><path d="M92 306 122 306 125 326 86 326z"/></g>
+      <path d="M120 15 140 15 145 25 142 40 118 40 115 25z"/><path d="M123 40 137 40 139 50 121 50z"/><path d="M100 50 160 50 172 62 166 96 148 108 112 108 94 96 88 62z"/><path d="M114 110 146 110 143 132 117 132z"/><path d="M102 134 158 134 162 150 146 158 130 163 114 158 98 150z"/><path d="M124 160 136 160 133 176 127 176z"/>
     </g>
     <g fill="none" stroke="rgba(62,240,255,.24)" stroke-width=".8" stroke-linecap="round">
-      <path d="M40 86 70 82M28 150h20M92 204h24M86 288l16-2M84 254h20M62 316h40M86 84l8 32M96 160h20"/>
-      <path transform="matrix(-1 0 0 1 260 0)" d="M40 86 70 82M28 150h20M92 204h24M86 288l16-2M84 254h20M62 316h40M86 84l8 32M96 160h20"/>
-      <path d="M130 76v44M112 138h36M120 56h20M116 34l8 6M144 34l-8 6M104 76l26 12 26-12"/>
+      <path d="M54 58 80 54M54 106h14M50 150h20M104 206h18M104 280h14M92 317h30M106 66l6 28M103 144l12 4"/><path transform="matrix(-1 0 0 1 260 0)" d="M54 58 80 54M54 106h14M50 150h20M104 206h18M104 280h14M92 317h30M106 66l6 28M103 144l12 4"/><path d="M130 56v44M119 121h22M121 31h18M110 72l20 10 20-10"/>
     </g>
-    <path d="M114 21h32l-3 8h-26z" fill="rgba(2,5,10,.9)" stroke="rgba(62,240,255,.85)" stroke-width="1"/>
+    <path d="M120 26h20l-2 5h-16z" fill="rgba(2,5,10,.9)" stroke="rgba(62,240,255,.85)" stroke-width="1"/>
   </svg>`;
   function createMap(el, onTap) {
     el.insertAdjacentHTML('afterbegin', SILHOUETTE);
