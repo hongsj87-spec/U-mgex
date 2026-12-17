@@ -155,7 +155,7 @@
       linear-gradient(var(--cyan),var(--cyan)) bottom left/14px 1.5px,linear-gradient(var(--cyan),var(--cyan)) bottom left/1.5px 14px;
     background-repeat:no-repeat;opacity:.8;filter:drop-shadow(0 0 4px var(--cyan))}
   .stage::after{content:"";position:absolute;left:0;right:0;top:0;height:24%;pointer-events:none;z-index:0;
-    background:linear-gradient(180deg,transparent,rgba(62,240,255,.05) 70%,rgba(62,240,255,.18) 100%);
+    background:linear-gradient(180deg,transparent,rgba(62,240,255,.035) 80%,rgba(62,240,255,.14) 99%,rgba(62,240,255,.3));
     animation:scan 6s linear infinite}
   .stage .tag{position:absolute;left:22px;top:14px;z-index:3;display:block;max-width:calc(100% - 56px);
     font:600 11px/1 var(--mono);letter-spacing:.06em;color:var(--cyan);
@@ -386,6 +386,9 @@
     .stage{padding:38px 0 26px}
     .map{width:min(62%,250px,calc((100svh - 330px) * .765));min-width:150px}
     .panes .sec:first-child{margin-top:24px}
+  }
+  @media (min-width:700px) and (max-height:680px){
+    .side{position:static
     .chips.scroll{margin:0;padding:4px 0;scroll-padding:0}
   }
 
