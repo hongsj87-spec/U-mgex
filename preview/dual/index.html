@@ -32,7 +32,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#04060c" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#04060c" media="(prefers-color-scheme: dark)">
-<title>MGEX 라이트 (두 킷 미리보기)</title>
+<title>MGEX 라이트 (로봇 A안 미리보기)</title>
 <link rel="manifest" href="../../manifest.webmanifest?v=4">
 <link rel="icon" type="image/svg+xml" href="../../icons/icon.svg?v=4">
 <link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32.png?v=4">
@@ -418,12 +418,11 @@
   .kitwrap{margin:-8px 0 14px}
   .kittoggle{display:inline-flex;align-items:center;gap:10px;height:32px;padding:0 2px;
     font-size:13px;font-weight:600;color:var(--muted)}
-  .kittoggle i{position:relative;width:30px;height:16px;flex:none;border:1px solid var(--line-strong);
-    clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px);transition:background .2s,border-color .2s}
-  .kittoggle i::after{content:"";position:absolute;top:3px;left:3px;width:8px;height:8px;background:var(--muted);transform:rotate(45deg);transition:left .2s,background .2s,box-shadow .2s}
+  .kittoggle i{position:relative;width:30px;height:16px;flex:none;border:1px solid var(--line-strong);box-sizing:border-box;transition:background .2s,border-color .2s}
+  .kittoggle i::after{content:"";position:absolute;top:3px;left:4px;width:8px;height:8px;background:var(--muted);transform:rotate(45deg);transition:left .2s,background .2s,box-shadow .2s}
   .kitwrap.open .kittoggle{color:var(--text)}
   .kitwrap.open .kittoggle i{border-color:var(--cyan);background:rgba(62,240,255,.12)}
-  .kitwrap.open .kittoggle i::after{left:17px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+  .kitwrap.open .kittoggle i::after{left:16px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
   .kitwrap:not(.open) .kitbar{display:none}
   .kitbar{--k:9px;--bc:var(--line-strong);margin-top:6px;
     display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
@@ -1184,8 +1183,8 @@
 
   // ================= LED 맵 =================
   const SILHOUETTE = `<svg viewBox="0 0 260 340" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M124 10 136 10 143 20 140 35 130 44 120 35 117 20zM118 48 130 55 142 48 170 56 162 98 146 128 160 146 130 166 100 146 114 128 98 98 90 56zM88 50 56 36 34 64 86 74zM56 88 80 88 72 166 58 192 38 172zM102 156 126 168 118 232 114 298 92 298 82 234zM84 304 116 304 114 326 62 326zM172 50 204 36 226 64 174 74zM204 88 180 88 188 166 202 192 222 172zM158 156 134 168 142 232 146 298 168 298 178 234zM176 304 144 304 146 326 198 326z" fill="rgba(62,240,255,.04)" stroke="rgba(62,240,255,.9)" stroke-width="1.2" stroke-linejoin="miter"/>
-    <path d="M121 25 130 30 139 25M106 64 130 78 154 64" fill="none" stroke="rgba(62,240,255,.55)" stroke-width="1.2" stroke-linejoin="miter"/>
+    <path d="M123 13 130 8 137 13 141 22 139 33 133 41 127 41 121 33 119 22zM130 46 121 46 111 50 97 52 93 62 96 84 105 100 115 121 110 131 99 139 97 152 110 160 130 166 150 160 163 152 161 139 150 131 145 121 155 100 164 84 167 62 163 52 149 50 139 46zM92 52 86 40 50 29 31 47 38 76 88 72zM168 52 174 40 210 29 229 47 222 76 172 72zM50 84 72 84 71 116 72 160 62 186 52 190 40 166 47 116zM210 84 188 84 189 116 188 160 198 186 208 190 220 166 213 116zM102 166 125 172 120 222 117 236 116 262 117 302 116 326 60 326 82 304 80 286 88 256 86 240 96 222zM158 166 135 172 140 222 143 236 144 262 143 302 144 326 200 326 178 304 180 286 172 256 174 240 164 222z" fill="rgba(62,240,255,.04)" stroke="rgba(62,240,255,.9)" stroke-width="1.2" stroke-linejoin="miter"/>
+    <path d="M122 24 130 29 138 24M108 60 130 74 152 60" fill="none" stroke="rgba(62,240,255,.55)" stroke-width="1.2" stroke-linejoin="miter"/>
   </svg>`;
   function createMap(el, onTap) {
     el.insertAdjacentHTML('afterbegin', SILHOUETTE);
