@@ -414,35 +414,46 @@
   .safe{--bc:rgba(61,255,176,.3);--fill:rgba(61,255,176,.045);--k:9px;display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;font-size:13px;line-height:1.5;color:var(--sub)}
   .safe svg{flex:none;width:16px;height:16px;margin-top:1px;stroke:var(--green);filter:drop-shadow(0 0 4px rgba(61,255,176,.5))}
 
-  /* ===== 킷 선택 (킷 1 / 킷 2 / 싱크) ===== */
-  .kitbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
-  .kb{--k:8px;--bc:var(--line);--fill:var(--panel);--kc:var(--cyan);
-    border:1px solid var(--bc);border-radius:0;
+  /* ===== 킷 선택 (킷 1 / 킷 2 / 싱크) — 평소엔 접혀 있어요 ===== */
+  .kitwrap{margin:-8px 0 14px}
+  .kittoggle{display:inline-flex;align-items:center;gap:10px;height:32px;padding:0 2px;
+    font-size:13px;font-weight:600;color:var(--muted)}
+  .kittoggle i{position:relative;width:30px;height:16px;flex:none;border:1px solid var(--line-strong);
+    clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px);transition:background .2s,border-color .2s}
+  .kittoggle i::after{content:"";position:absolute;top:3px;left:3px;width:8px;height:8px;background:var(--muted);transform:rotate(45deg);transition:left .2s,background .2s,box-shadow .2s}
+  .kitwrap.open .kittoggle{color:var(--text)}
+  .kitwrap.open .kittoggle i{border-color:var(--cyan);background:rgba(62,240,255,.12)}
+  .kitwrap.open .kittoggle i::after{left:17px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+  .kitwrap:not(.open) .kitbar{display:none}
+  .kitbar{--k:9px;--bc:var(--line-strong);margin-top:6px;
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    border:1px solid var(--bc);
     clip-path:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k));
     background:
       linear-gradient(135deg,transparent calc(50% - .75px),var(--bc) calc(50% - .75px) calc(50% + .75px),transparent calc(50% + .75px)) 0 0/var(--k) var(--k) no-repeat border-box,
       linear-gradient(135deg,transparent calc(50% - .75px),var(--bc) calc(50% - .75px) calc(50% + .75px),transparent calc(50% + .75px)) 100% 100%/var(--k) var(--k) no-repeat border-box,
-      var(--fill) border-box;
-    display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;row-gap:3px;
-    align-items:center;text-align:left;padding:10px 10px 9px 11px;min-height:56px;color:var(--sub)}
+      rgba(7,12,22,.9) border-box;
+    animation:kitIn .22s ease-out}
+  @keyframes kitIn{from{opacity:0;transform:translateY(-4px)}}
+  .kb{--kc:var(--cyan);position:relative;height:42px;display:flex;align-items:center;justify-content:center;gap:9px;
+    font-size:14px;font-weight:600;color:var(--muted);letter-spacing:-.01em}
+  .kb + .kb{box-shadow:inset 1px 0 0 var(--line)}
   .kb.k1{--kc:#ff4fd8}
   .kb.ksync{--kc:#b98cff}
-  .kb .dot{grid-row:1;width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--kc);background:transparent;flex:none}
-  .kb .kn{grid-row:1;font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .kb .ks{grid-column:1/-1;font:500 11px/1.2 var(--mono);letter-spacing:.02em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .kb.on{--bc:var(--kc);--fill:linear-gradient(180deg,color-mix(in srgb,var(--kc) 18%,transparent),color-mix(in srgb,var(--kc) 4%,transparent))}
-  .kb.on .kn{color:#fff;text-shadow:0 0 10px color-mix(in srgb,var(--kc) 70%,transparent)}
-  .kb[data-st=on] .dot{background:var(--kc);box-shadow:0 0 8px var(--kc)}
-  .kb[data-st=on] .ks{color:var(--kc)}
-  .kb[data-st=busy] .dot,.kb[data-st=retry] .dot,.kb[data-st=half] .dot{background:var(--kc);animation:breathe 1.1s ease-in-out infinite}
-  .kb.ksync .dot{background:none;border-color:transparent;
-    background:linear-gradient(90deg,var(--cyan) 50%,#ff4fd8 50%);opacity:.45;box-shadow:none}
-  .kb.ksync[data-st=on] .dot{opacity:1;box-shadow:0 0 8px #b98cff}
-  .kb.ksync[data-st=on] .ks{color:#d6c2ff}
+  .kb .kn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
+  .kb .dot{width:6px;height:6px;flex:none;transform:rotate(45deg);border:1px solid var(--kc);opacity:.55}
+  .kb::after{content:"";position:absolute;left:14%;right:14%;bottom:0;height:2px;background:var(--kc);
+    box-shadow:0 0 10px var(--kc);transform:scaleX(0);transition:transform .18s}
+  .kb.on{color:#fff;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--kc) 14%,transparent))}
+  .kb.on::after{transform:scaleX(1)}
+  .kb.on .dot{opacity:1}
+  .kb[data-st=on] .dot{background:var(--kc);box-shadow:0 0 7px var(--kc);opacity:1}
+  .kb[data-st=busy] .dot,.kb[data-st=retry] .dot,.kb[data-st=half] .dot{background:var(--kc);opacity:1;animation:breathe 1.1s ease-in-out infinite}
+  .kb.ksync .dot{border:0;background:linear-gradient(90deg,var(--cyan) 50%,#ff4fd8 50%);opacity:.4}
+  .kb.ksync[data-st=on] .dot{opacity:1;box-shadow:0 0 7px #b98cff}
   .kb:active:not(:disabled){transform:none}
   body[data-aim=k1] .stage{--bc:rgba(255,79,216,.42)}
   body[data-aim=sync] .stage{--bc:rgba(185,140,255,.5)}
-  @media (max-width:360px){ .kb{padding:9px 8px 8px 9px} .kb .kn{font-size:13px} }
 </style>
 </head>
 <body>
@@ -467,10 +478,13 @@
       <h1 id="heroTitle">킷을 연결해 주세요</h1>
       <p id="heroSub">킷 전원을 켜고 파란 불이 깜빡일 때 연결하기를 누르세요</p>
     </div>
-    <div class="kitbar" role="tablist" aria-label="조정할 킷">
-      <button class="kb k0" id="kb0" data-st="off"><i class="dot"></i><span class="kn">킷 1</span><small class="ks">연결 안 됨</small></button>
-      <button class="kb k1" id="kb1" data-st="off"><i class="dot"></i><span class="kn">킷 2</span><small class="ks">연결 안 됨</small></button>
-      <button class="kb ksync" id="kbSync" data-st="off"><i class="dot"></i><span class="kn">싱크</span><small class="ks">0/2 연결</small></button>
+    <div class="kitwrap" id="kitWrap">
+      <button class="kittoggle" id="kitToggle" role="switch" aria-checked="false"><span>여러 킷 연결</span><i aria-hidden="true"></i></button>
+      <div class="kitbar" id="kitbar" role="tablist" aria-label="조정할 킷">
+        <button class="kb k0" id="kb0" data-st="off"><i class="dot"></i><span class="kn">킷 1</span></button>
+        <button class="kb k1" id="kb1" data-st="off"><i class="dot"></i><span class="kn">킷 2</span></button>
+        <button class="kb ksync" id="kbSync" data-st="off"><i class="dot"></i><span class="kn">싱크</span></button>
+      </div>
     </div>
     <div class="notice hidden" id="supportWarn"></div>
     <div class="stage" id="liveCard">
@@ -865,7 +879,7 @@
   const canRemember = hasBT && typeof navigator.bluetooth.getDevices === 'function';
   const RETRY_WAIT = [1, 2, 4, 8, 15, 30]; // 초
   const KIT_KEYS = ['tino.mgex.lastDevice.v1', 'tino.mgex.lastDevice.kit2.v1']; // 킷 1은 예전 키를 그대로 써요
-  const NAME_KEY = 'tino.mgex.kitNames.v1', AIM_KEY = 'tino.mgex.aim.v1';
+  const NAME_KEY = 'tino.mgex.kitNames.v1', AIM_KEY = 'tino.mgex.aim.v1', DUAL_KEY = 'tino.mgex.dual.v1';
   const DEF_NAMES = ['킷 1', '킷 2'];
   let kitNames = DEF_NAMES.slice();
   try { const a = JSON.parse(store.get(NAME_KEY) || 'null'); if (Array.isArray(a)) kitNames = [a[0] || DEF_NAMES[0], a[1] || DEF_NAMES[1]]; } catch (e) {}
@@ -878,6 +892,10 @@
   const kname = k => kitNames[k.i];
   let aim = 0; // 0 = 킷 1, 1 = 킷 2, 'sync' = 둘 다
   { const a = store.get(AIM_KEY); if (a === '1') aim = 1; else if (a === 'sync') aim = 'sync'; }
+  // 여러 킷 연결은 스위치로 켜요. 꺼 두면 킷 1만 쓰는 예전 화면과 같아요
+  const dualSaved = store.get(DUAL_KEY);
+  let dualOpen = dualSaved === '1' || (dualSaved == null && !!store.get(KIT_KEYS[1]));
+  if (!dualOpen) aim = 0;
   let runKits = [kits[0]]; // 지금 연출·라이트 쇼가 돌고 있는 킷
   const targets = () => aim === 'sync' ? kits : [kits[aim]];
   const viewKit = () => aim === 'sync' ? (kits.find(k => k.writeChar) || kits[0]) : kits[aim];
@@ -933,11 +951,13 @@
       b.classList.toggle('on', aim === k.i);
       b.dataset.st = k.state;
       b.querySelector('.kn').textContent = kname(k);
-      b.querySelector('.ks').textContent = kitLine(k);
+      b.setAttribute('aria-label', `${kname(k)} ${kitLine(k)}`);
     });
     $('kbSync').classList.toggle('on', aim === 'sync');
     $('kbSync').dataset.st = n === 2 ? 'on' : n ? 'half' : 'off';
-    $('kbSync').querySelector('.ks').textContent = n === 2 ? '둘 다 같이' : `${n}/2 연결`;
+    $('kbSync').setAttribute('aria-label', n === 2 ? '싱크, 두 킷 같이' : `싱크, ${n}개 연결`);
+    $('kitWrap').classList.toggle('open', dualOpen);
+    $('kitToggle').setAttribute('aria-checked', String(dualOpen));
     document.body.dataset.aim = aim === 'sync' ? 'sync' : 'k' + aim;
 
     const hT = $('heroTitle'), hS = $('heroSub'), cta = $('btnConnect'), pick = $('btnPick'), off = $('btnDisconnect');
@@ -980,6 +1000,15 @@
     aim = a; store.set(AIM_KEY, String(a));
     renderStatus(); renderMap();
   }
+  // 여러 킷 연결 스위치: 끄면 킷 1만 쓰는 화면으로 돌아가고, 붙어 있던 킷 2는 끊어요
+  $('kitToggle').onclick = () => {
+    dualOpen = !dualOpen; store.set(DUAL_KEY, dualOpen ? '1' : '0');
+    if (!dualOpen) {
+      const k2 = kits[1];
+      if (k2.writeChar || k2.state === 'retry' || k2.state === 'busy') { interrupt([k2]); disconnectKit(k2); }
+      setAim(0);
+    } else renderStatus();
+  };
   $('kb0').onclick = () => setAim(0);
   $('kb1').onclick = () => setAim(1);
   $('kbSync').onclick = () => setAim('sync');
@@ -1125,6 +1154,7 @@
     let devs = [];
     try { devs = await navigator.bluetooth.getDevices(); } catch (e) { return; }
     for (const k of kits) {
+      if (k.i === 1 && !dualOpen) continue; // 여러 킷 연결을 꺼 두면 킷 2는 붙이지 않아요
       let info = null; try { info = JSON.parse(store.get(KIT_KEYS[k.i]) || 'null'); } catch (e) {}
       if (!info || !info.id) continue;
       const dev = devs.find(d => d.id === info.id) || null;
@@ -1152,8 +1182,8 @@
 
   // ================= LED 맵 =================
   const SILHOUETTE = `<svg viewBox="0 0 260 340" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M38.0 166.0 40.4 166.4 38.0 186.0 46.0 194.0 56.0 188.0 60.6 169.8 62.0 170.0 68.0 126.0 65.3 125.8 72.7 84.0 89.6 71.3 94.0 96.0 112.0 108.0 116.7 108.0 120.3 134.0 102.0 134.0 98.0 150.0 102.9 152.5 94.5 230.8 89.0 230.0 90.0 253.0 102.5 262.1 93.0 263.0 88.0 284.0 88.0 304.0 72.0 304.0 64.0 326.0 110.0 326.0 106.0 304.0 103.0 304.0 110.0 284.0 113.0 261.0 103.1 262.0 102.4 260.1 112.0 254.0 116.0 234.0 113.3 233.6 124.5 176.0 135.5 176.0 146.7 233.6 144.0 234.0 148.0 254.0 157.6 260.1 156.9 262.0 147.0 261.0 150.0 284.0 157.0 304.0 154.0 304.0 150.0 326.0 196.0 326.0 188.0 304.0 172.0 304.0 172.0 284.0 167.0 263.0 157.5 262.1 170.0 253.0 171.0 230.0 165.5 230.8 157.1 152.5 162.0 150.0 158.0 134.0 139.7 134.0 143.3 108.0 148.0 108.0 166.0 96.0 170.4 71.3 187.3 84.0 194.7 125.8 192.0 126.0 198.0 170.0 199.4 169.8 204.0 188.0 214.0 194.0 222.0 186.0 219.6 166.4 222.0 166.0 216.0 124.0 210.8 124.4 203.2 83.6 212.0 82.0 216.0 57.0 204.0 39.0 182.0 44.0 169.8 59.8 160.0 50.0 139.0 50.0 137.0 40.0 142.0 40.0 145.0 25.0 140.0 15.0 120.0 15.0 115.0 25.0 118.0 40.0 123.0 40.0 121.0 50.0 100.0 50.0 90.2 59.8 78.0 44.0 56.0 39.0 44.0 57.0 48.0 82.0 56.8 83.6 49.2 124.4 44.0 124.0z" fill="rgba(62,240,255,.035)" stroke="rgba(62,240,255,.9)" stroke-width="1.3" stroke-linejoin="miter"/>
-    <path d="M121 28.5h18" stroke="rgba(62,240,255,.9)" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M124 10 136 10 143 20 140 35 130 44 120 35 117 20zM118 48 130 55 142 48 170 56 162 98 146 128 160 146 130 166 100 146 114 128 98 98 90 56zM88 50 56 36 34 64 86 74zM56 88 80 88 72 166 58 192 38 172zM102 156 126 168 118 232 114 298 92 298 82 234zM84 304 116 304 114 326 62 326zM172 50 204 36 226 64 174 74zM204 88 180 88 188 166 202 192 222 172zM158 156 134 168 142 232 146 298 168 298 178 234zM176 304 144 304 146 326 198 326z" fill="rgba(62,240,255,.04)" stroke="rgba(62,240,255,.9)" stroke-width="1.2" stroke-linejoin="miter"/>
+    <path d="M121 25 130 30 139 25M106 64 130 78 154 64" fill="none" stroke="rgba(62,240,255,.55)" stroke-width="1.2" stroke-linejoin="miter"/>
   </svg>`;
   function createMap(el, onTap) {
     el.insertAdjacentHTML('afterbegin', SILHOUETTE);
