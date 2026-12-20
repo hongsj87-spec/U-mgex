@@ -453,6 +453,61 @@
   .kb:active:not(:disabled){transform:none}
   body[data-aim=k1] .stage{--bc:rgba(255,79,216,.42)}
   body[data-aim=sync] .stage{--bc:rgba(185,140,255,.5)}
+  .rail,.tools,.pair,.line15,.favorites,.swatches{display:flex;align-items:center;gap:8px}
+  .rail{padding:5px 0 9px;gap:6px}
+  .rail button,.tools button,.line15 button,.micro,.favorites button,.zoomCtl{border:1px solid #36536b;color:#d9edfc;border-radius:7px;padding:8px 11px;font-size:13px;font-weight:600;background:#0b1829;min-height:36px}
+  .rail button:first-of-type{color:var(--cyan);border-color:#247887}
+  .rail button:last-of-type{color:#ff98aa}
+  .rail span{flex:1;font:600 12px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--cyan)}
+  .rail #clock{color:#ffce84}
+  .pip{top:105px}.side{top:99px}.toast{top:106px}
+  .tools,.favorites,.swatches,.line15{flex-wrap:wrap;margin:10px 0}
+  .favorites:empty,.swatches:empty{display:none}
+  .favorites button{color:#ffdb84;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pair{align-items:flex-start;gap:0}.pair>div{min-width:0;flex:1;text-align:center}
+  .pair .map{width:96%;min-width:0;max-width:235px}
+  .pair b,.pair small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 6px}
+  .pair b{font-size:13px;margin:22px 0 3px;color:var(--cyan)}.pair>div+div b{color:#ff9adf}
+  .pair small{color:#b6c6db;font-size:11px}
+  .zoomCtl{position:absolute;right:12px;top:9px;z-index:4;padding:4px 8px;min-height:31px;color:var(--cyan)}
+  .stage .tag{max-width:calc(100% - 96px)}
+  .led.lit:after{filter:drop-shadow(0 0 4px var(--c))}
+  .led.picked{outline:2px solid #fff;outline-offset:2px;box-shadow:inset 0 0 0 2px var(--cyan),0 0 12px #23b9df}
+  #editMap{touch-action:manipulation}
+  .line15 input[type=text],.line15 input[type=number]{flex:1;min-width:80px;width:100px;padding:8px 12px;height:40px;font:15px var(--mono)}
+  .line15 input[type=checkbox],.check15 input{accent-color:var(--cyan);width:18px;height:18px;vertical-align:middle}
+  .check15{font-size:14px;display:block;padding:9px 0;color:#dce8f5}
+  .swatches button{width:30px;height:30px;border-radius:50%;border:1px solid #57839a}
+  .line15 .mini{flex:1;min-width:110px;display:flex;gap:9px;align-items:center;font-size:13px;overflow-wrap:anywhere}
+  .line15 .mini input{width:44px;flex-shrink:0}
+  .tools button:active,.tools .active,.micro.active{color:var(--cyan);border-color:var(--cyan)}
+  .pTools{display:flex;align-items:center;gap:4px;justify-content:flex-end;padding:2px 5px 10px}
+  .pTools button{font-size:13px;padding:6px 10px;min-height:34px}
+  .stepper{display:flex;align-items:center;gap:10px}.stepper input{min-width:0;flex:1}
+  .stepper button{font:21px var(--mono);width:36px;padding:0;flex:none}
+  .line15 label{font-size:14px}.line15 .cap{margin:0}
+  #alert15{color:#ffb9ad;font-size:13px;padding-bottom:8px}
+  #big{background:#040c17;color:#e6f6ff;margin:auto;border:1px solid #24556b;border-radius:16px;width:min(96vw,680px);max-height:96dvh;padding:14px}
+  #big::backdrop{background:#010509eb}#big .map{width:min(86vw,49vh,450px);min-width:0;margin:12px auto 24px}
+  #big .line15{justify-content:space-between;margin:0}#bigInfo{flex:1;font-size:14px;color:var(--cyan)}
+  body:has(#big[open]){overflow:hidden}
+  #editStage,#liveCard{cursor:zoom-in}
+  .legend15{font-size:12px;color:#9bb4ca;line-height:1.6;margin-top:8px}
+  .list .item .tx{min-width:0;overflow-wrap:anywhere}
+  @media(max-width:370px){.rail button,.tools button{padding:7px;font-size:12px}.rail span{font-size:11px}}
+  .map .led.lit{opacity:calc(.18 + .82 * var(--brightness,1))}
+  .map .led.picked{opacity:1}
+  .rail button{height:36px}
+  .rail span{min-width:0}
+  .rail{max-width:620px}
+  #view-show .item .tx small{white-space:normal;line-height:1.45}
+  #view-show #btnPlay{position:sticky;bottom:12px;z-index:3}
+  .pair .map{margin-inline:auto}
+  #sleep15::backdrop{background:#010509cf}
+  .stepper input[type=range]{width:0}
+  #big .palette{padding:8px 0}
+  .list .pTools{border-bottom:1px solid var(--line)}
+  @media(min-width:700px) and (max-height:780px){.side{position:static}}
 </style>
 </head>
 <body>
@@ -469,7 +524,10 @@
     <button data-tab="show">연출</button>
     <button data-tab="music">음악</button>
     <button data-tab="settings">설정</button>
-  </div></nav>
+  </div>
+    <div class="rail"><span id="scope15"></span><button id="clock">타이머</button><button id="lightOn">전체 켜기</button><button id="lightOff">전체 끄기</button></div>
+    <div id="alert15" role="status" hidden>전송 실패 · 실제 조명을 확인하세요. <button id="resend" class="micro">다시 적용</button></div>
+  </nav>
   <div class="layout">
   <aside class="side">
   <div id="homeHead">
@@ -489,6 +547,8 @@
     <div class="stage" id="liveCard">
       <span class="tag" id="liveLabel">미리보기</span>
       <div class="map" id="liveMap"></div>
+      <div class="pair hidden" id="both15"><div><div class="map" id="mapA"></div><b id="nameA"></b><small id="statA"></small></div><div><div class="map" id="mapB"></div><b id="nameB"></b><small id="statB"></small></div></div>
+      <button class="zoomCtl" id="zoomLive">확대</button>
     </div>
     <button class="cta" id="btnConnect">연결하기</button>
     <button class="textbtn hidden" id="btnPick">다른 킷 고르기</button>
@@ -497,7 +557,7 @@
   <div class="panes">
 
   <!-- ===== 컬러 ===== -->
-  <div id="view-color">
+  <div id="view-color"><div class="favorites" id="favorites"></div>
     <section class="sec">
       <h2>색상</h2>
       <div class="box">
@@ -576,8 +636,9 @@
     </div>
     <div class="stage" id="editStage" style="margin-top:8px">
       <span class="tag" id="selInfo">LED를 눌러 고르세요</span>
-      <div class="map" id="editMap"></div>
+      <div class="map" id="editMap"></div><button class="zoomCtl" id="zoomEdit">확대</button>
     </div>
+    <div class="tools"><button id="undo">↶ 실행 취소</button><button id="redo">↷ 다시 실행</button><button id="copyL">좌 → 우</button><button id="copyR">우 → 좌</button></div>
     <div class="chips scroll" id="groupChips" style="margin-top:14px"></div>
     <section class="sec">
       <h2>선택한 LED</h2>
@@ -608,6 +669,12 @@
 
   <!-- ===== 연출 ===== -->
   <div id="view-show" class="hidden">
+    <section class="sec"><h2>기체별 연출 색상</h2><div class="box">
+    <label class="check15"><input type="checkbox" id="split"> 기체마다 다른 색으로 연출</label>
+    <div class="line15"><label class="mini"><input id="tone0" type="color" value="#ff173e"><span id="toneName0">킷 1</span></label><label class="mini"><input id="tone1" type="color" value="#ffb000"><span id="toneName1">킷 2</span></label></div>
+    <div class="tools" id="duoLooks"></div>
+    <p class="legend15">싱크를 선택하면 두 기체가 함께 재생돼요. 기체별 색상은 포인트색에 적용돼요. 색이 정해진 연출은 설명을 참고하세요.</p>
+    </div></section>
     <section class="sec">
       <h2>연출</h2>
       <div class="list" id="showList"></div>
@@ -663,6 +730,11 @@
 
   <!-- ===== 설정 ===== -->
   <div id="view-settings" class="hidden">
+    <section class="sec"><h2>조명 기억</h2><div class="box">
+    <label class="check15"><input type="checkbox" id="restore15"> 연결할 때 마지막 조명 자동 적용</label>
+    <p class="legend15">기체별로 마지막 설정을 이 브라우저에 기억해요. 연출과 음악은 마지막 장면을 정지 화면으로 저장해요. 다른 기기를 연결할 때는 자동으로 적용하지 않아요.</p>
+    <div class="tools"><button id="restoreNow">선택한 기체에 다시 적용</button></div>
+    </div></section>
     <section class="sec">
       <h2>블루투스</h2>
       <div class="box">
@@ -710,6 +782,13 @@
 </main>
 
 <div class="pip" id="pip" aria-label="전신 미리보기"><div class="map" id="pipMap"></div></div>
+<dialog id="big"><div class="line15"><span id="bigInfo"></span><button id="exitBig">닫기</button></div><div class="map" id="bigMap"></div><div id="bigTools"><div class="palette" id="bigPalette"></div><div class="tools"><button id="bigNone">선택 해제</button><button id="bigOff">선택 끄기</button><button id="bigUndo">실행 취소</button></div></div><div id="bigKits" class="tools"></div></dialog>
+<dialog id="sleep15" style="margin:auto;background:#081324;color:#eaf7ff;border:1px solid #305569;border-radius:16px;width:min(92vw,400px);padding:20px">
+<h2>자동 소등</h2><p id="sleepText" class="cap"></p><div class="tools" id="durations"></div>
+<div class="line15"><input class="input" type="number" id="minutes" min="1" max="1440" placeholder="1~1440" aria-label="소등까지 분">분<button id="schedule">예약</button></div>
+<label class="check15"><input type="checkbox" checked id="fade15"> 마지막 10초 동안 서서히 어둡게</label>
+<p class="legend15">예약할 때 선택한 기체에 적용돼요. 화면이 꺼지거나 앱이 백그라운드에 있으면 소등이 늦어질 수 있어요. 창을 닫으면 예약이 취소돼요.</p>
+<div class="tools"><button id="cancelSleep">예약 취소</button><button id="closeSleep">닫기</button></div></dialog>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -773,7 +852,7 @@
 
   // LED 위치 (정면 기준, 화면 왼쪽 = '왼쪽'). dev = 통신용 번호
   const LEDS = [
-    { dev: 17, x: 50.00, y: 11.89, part: '머리' },       { dev: 13, x: 50.00, y: 19.88, part: '목' },
+    { dev: 17, x: 50.00, y: 10.04, part: '머리' },       { dev: 13, x: 50.00, y: 18.17, part: '목' },
     { dev: 15, x: 32.32, y: 17.62, part: '왼쪽 어깨' },  { dev: 14, x: 43.13, y: 25.34, part: '왼쪽 가슴' },
     { dev: 10, x: 56.88, y: 25.34, part: '오른쪽 가슴' }, { dev: 11, x: 67.68, y: 17.62, part: '오른쪽 어깨' },
     { dev: 9, x: 50.00, y: 31.28, part: '배' },
@@ -999,6 +1078,7 @@
   }
   function setAim(a) {
     aim = a; store.set(AIM_KEY, String(a));
+    if(ready15) controls15();
     renderStatus(); renderMap();
   }
   // 여러 킷 연결 스위치: 끄면 킷 1만 쓰는 화면으로 돌아가고, 붙어 있던 킷 2는 끊어요
@@ -1008,7 +1088,7 @@
       const k2 = kits[1];
       if (k2.writeChar || k2.state === 'retry' || k2.state === 'busy') { interrupt([k2]); disconnectKit(k2); }
       setAim(0);
-    } else renderStatus();
+    } else { renderStatus(); renderMap(); }
   };
   $('kb0').onclick = () => setAim(0);
   $('kb1').onclick = () => setAim(1);
@@ -1184,7 +1264,7 @@
   // ================= LED 맵 =================
   const SILHOUETTE = `<svg viewBox="-33 78 1120 1464" preserveAspectRatio="none" aria-hidden="true">
     <path fill="rgba(29,157,188,.11)" stroke="rgba(75,239,255,.92)" stroke-width="5" stroke-linejoin="round" d="
-    M527,196 546,196 563,220 588,199 710,98 588,235 595,253 594,271 616,277 621,305 653,308 683,285 728,135 751,140 715,265 761,249 824,244 836,261 825,278 839,272 826,322 813,328 797,390 774,403 769,416 752,425 772,457 783,458 795,500 810,515 823,466 811,457 827,410 854,395 869,427 866,451 892,519 916,534 929,578 920,598 926,614 895,670 877,679 883,712 869,751 830,754 810,739 819,705 831,691 800,680 789,647 762,560 764,539 749,512 729,499 712,449 685,461 678,477 651,493 632,548 652,547 657,529 695,589 714,697 701,724 689,725 715,805 736,817 745,854 765,870 782,924 805,965 819,974 816,1006 832,1054 829,1081 815,1083 838,1140 858,1187 873,1257 884,1261 877,1274 892,1329 881,1337 921,1401 936,1401 969,1454 978,1481 939,1497 801,1473 750,1385 741,1436 705,1446 670,1429 656,1352 662,1325 650,1308 664,1279 641,1254 624,1127 600,1261 582,1277 590,1041 576,1007 574,981 590,919 587,890 597,854 595,821 575,751 557,739 527,801 497,739 479,751 459,821 457,854 467,890 464,919 480,981 478,1007 464,1041 472,1277 454,1261 430,1127 413,1254 390,1279 404,1308 392,1325 398,1352 384,1429 349,1446 313,1436 304,1385 253,1473 115,1497 76,1481 85,1454 118,1401 133,1401 173,1337 162,1329 177,1274 170,1261 181,1257 196,1187 216,1140 239,1083 225,1081 222,1054 238,1006 235,974 249,965 272,924 289,870 309,854 318,817 339,805 365,725 353,724 340,697 359,589 397,529 402,547 422,548 403,493 376,477 369,461 342,449 325,499 305,512 290,539 292,560 265,647 254,680 223,691 235,705 244,739 224,754 185,751 171,712 177,679 159,670 128,614 134,598 125,578 138,534 162,519 188,451 185,427 200,395 227,410 243,457 231,466 244,515 259,500 271,458 282,457 302,425 285,416 280,403 257,390 241,328 228,322 215,272 229,278 218,261 230,244 293,249 339,265 303,140 326,135 371,285 401,308 433,305 438,277 460,271 459,253 466,235 344,98 466,199 491,220 508,196Z"/>
+    M527,164 547,164 561,175 572,191 705,91 586,221 594,225 594,258 584,265 579,280 564,291 564,322 585,325 607,306 637,306 653,308 683,285 728,135 751,140 715,265 761,249 824,244 836,261 825,278 839,272 826,322 813,328 797,390 774,403 769,416 752,425 772,457 783,458 795,500 810,515 823,466 811,457 827,410 854,395 869,427 866,451 892,519 916,534 929,578 920,598 926,614 895,670 877,679 883,712 849,751 813,754 795,739 819,705 831,691 800,680 789,647 762,560 764,539 749,512 729,499 712,449 685,461 678,477 651,493 632,548 652,547 657,529 695,589 714,697 695,724 682,725 704,805 720,817 729,854 746,870 763,924 777,965 788,974 787,1006 802,1054 802,1081 791,1083 811,1140 829,1187 847,1257 856,1261 851,1274 881,1329 871,1337 921,1401 936,1401 969,1454 978,1481 939,1497 801,1473 751,1385 741,1436 705,1446 670,1429 661,1352 672,1325 663,1308 684,1279 665,1254 648,1127 633,1261 619,1277 617,1041 606,1007 602,981 607,919 603,890 610,854 606,821 586,751 567,739 527,801 487,739 468,751 448,821 444,854 451,890 447,919 452,981 448,1007 437,1041 435,1277 421,1261 406,1127 389,1254 370,1279 391,1308 382,1325 393,1352 384,1429 349,1446 313,1436 303,1385 253,1473 115,1497 76,1481 85,1454 118,1401 133,1401 183,1337 173,1329 203,1274 198,1261 207,1257 225,1187 243,1140 263,1083 252,1081 252,1054 267,1006 266,974 277,965 291,924 308,870 325,854 334,817 350,805 372,725 359,724 340,697 359,589 397,529 402,547 422,548 403,493 376,477 369,461 342,449 325,499 305,512 290,539 292,560 265,647 254,680 223,691 235,705 259,739 241,754 205,751 171,712 177,679 159,670 128,614 134,598 125,578 138,534 162,519 188,451 185,427 200,395 227,410 243,457 231,466 244,515 259,500 271,458 282,457 302,425 285,416 280,403 257,390 241,328 228,322 215,272 229,278 218,261 230,244 293,249 339,265 303,140 326,135 371,285 401,308 417,306 447,306 469,325 490,322 490,291 475,280 470,265 460,258 460,225 468,221 349,91 482,191 493,175 507,164Z"/>
   </svg>`;
   function createMap(el, onTap) {
     el.insertAdjacentHTML('afterbegin', SILHOUETTE);
@@ -1207,12 +1287,14 @@
     });
   }
   kits.forEach(k => k.live = fill([255, 255, 255]));
+  let ready15 = false;
   const renderLive = createMap($('liveMap'));
   const renderPip = createMap($('pipMap'));
   // 미리보기는 지금 고른 킷(싱크면 연결된 첫 킷) 상태를 보여줘요
   function renderMap() {
+    if (ready15) draw15();
     const v = viewKit();
-    renderLive(v.live); renderPip(v.live);
+    if(!dualOpen)renderLive(v.live); renderPip(v.live);
     $('liveLabel').textContent = (aim === 'sync' ? '싱크 · ' : (dualOpen ? kname(v) + ' · ' : '')) + v.label;
   }
   function showLive(cols, label, ks = targets()) {
@@ -1235,14 +1317,14 @@
   const rowsPattern = (cols) => { const o = {}; ROWS.forEach((r, i) => r.forEach(d => o[d] = cols[i % cols.length])); return o; };
 
   // 프레임 전송: 바뀐 LED가 적으면 07(단일), 많으면 08(전체)
-  function pushFrame(cols, fx = 0x01, bri = +$('bri').value, label, ks = targets()) {
+  function pushFrame(cols, fx = 0x01, bri = +$('bri').value, label, ks = targets(), speed = null) {
     showLive(cols, label, ks);
     ks.forEach(k => {
       if (!k.writeChar) return;
       primeEdit([k]);
       const diff = DEVS.filter(d => !k.lastSent || !same(k.lastSent[d], cols[d]));
       if (!diff.length) return;
-      if (!k.lastSent || diff.length > 5) kitSend(k, P.preset(cols, fx, bri, 100), 'frame');
+      if (!k.lastSent || diff.length > 5) kitSend(k, P.preset(cols, fx, speed == null ? k.ui.bri : bri, speed ?? k.ui.spd), 'frame');
       else diff.forEach(d => kitSend(k, P.led(d, cols[d]), 'led' + d));
       k.lastSent = clone(cols);
     });
@@ -1251,6 +1333,10 @@
   // ================= 탭 =================
   let tab = 'color', editing = false;
   function show(t) {
+    if(editing && t!=='presets'){
+      if(!leave15())return;
+      editing=false;
+    }
     tab = t;
     const views = { color: ['view-color', 'view-adjust'], scene: ['view-scene', 'view-adjust'], presets: [editing ? 'view-edit' : 'view-presets'], show: ['view-show'], music: ['view-music'], settings: ['view-settings'] };
     ['view-color', 'view-scene', 'view-adjust', 'view-presets', 'view-edit', 'view-show', 'view-music', 'view-settings'].forEach(v => $(v).classList.toggle('hidden', !views[t].includes(v)));
@@ -1275,11 +1361,13 @@
     else if (code === 0xcb) showLive(rowsPattern([[255, 0, 0], [0, 255, 0]]), q.name);
     else if (code === 0xce) showLive(rainbow(), q.name);
     else showLive(fill(hexToRgb(q.sw)), q.name);
+    rememberMode({kind:'mode',code,color:rgbToHex(...curColor)});
   }
   function sendScene(s, tri) {
     interrupt(); curFx = null; resetSent();
     send(P.scene(s.code));
     showLive(tri ? rowsPattern([[255, 0, 0], [0, 255, 0], [0, 0, 255]]) : rainbow(), s.name);
+    rememberMode({kind:'scene',code:s.code});
   }
   function buttons(list, box, fn, swatch, reg) {
     list.forEach(m => {
@@ -1312,7 +1400,8 @@
     m.style.left = (50 + rad * Math.cos(a)) + '%'; m.style.top = (50 + rad * Math.sin(a)) + '%'; m.style.background = h;
   }
   function setColor(h) {
-    curColor = hexToRgb(h); markMain(h); $('customPick').value = h; placeMarker(h);
+    recent15(h);
+    curColor = hexToRgb(h); markMain(h); $('mainHex').value=h; $('customPick').value = h; placeMarker(h);
     if (curFx == null || curFx >= 0xc9) curFx = 0x01;
     markActive(fxBtns[curFx]);
     sendMode(curFx);
@@ -1357,7 +1446,12 @@
     if (raw == null) { putPresets(STARTERS); return JSON.parse(JSON.stringify(STARTERS)); }
     try { return JSON.parse(raw); } catch (e) { return []; }
   }
-  const putPresets = (list) => store.set(PKEY, JSON.stringify(list));
+  const putPresets = list => {
+    const prev=store.get(PKEY);
+    if(store.set(PKEY,JSON.stringify(list)))return true;
+    if(prev==null)delete store.mem[PKEY];else store.mem[PKEY]=prev;
+    return false;
+  };
   const validPreset = (p) => p && typeof p.name === 'string' && p.colors && DEVS.every(d => /^#[0-9a-f]{6}$/i.test(p.colors[d] || ''));
 
   // ================= 프리셋 목록 =================
@@ -1372,6 +1466,7 @@
   }
   function renderPresetList() {
     const list = getPresets(), box = $('presetList'); box.innerHTML = '';
+    if(ready15)favorites15();
     const add = document.createElement('button'); add.className = 'item add';
     add.innerHTML = '<span class="plus">+</span><span class="tx"><b>새 프리셋 만들기</b></span>';
     add.onclick = () => openEditor(-1); box.appendChild(add);
@@ -1384,14 +1479,19 @@
       const ed = document.createElement('button'); ed.className = 'r'; ed.textContent = '편집';
       ed.onclick = e => { e.stopPropagation(); openEditor(i); };
       row.onclick = () => applyPreset(p);
-      row.append(thumb(p.colors), tx, ed); box.appendChild(row);
+      row.append(thumb(p.colors), tx, ed); box.appendChild(row);presetTools(box,list,i);
     });
   }
   function applyPreset(p) {
     interrupt(); activePreset = p.name; renderPresetList();
     const cols = {}; DEVS.forEach(d => cols[d] = hexToRgb(p.colors[d]));
     showLive(cols, p.name);
-    if (!isConn()) { toast('미리보기로 보여드려요. 연결하면 조명에 적용돼요'); return; }
+    for(const k of targets()) {
+      Object.assign(k.ui,{kind:'preset',bri:cl(p.bri||100),spd:cl(p.spd||100),neg:!!p.neg,fx:p.fx||1,preset:p.name});
+      save15(k);
+    }
+    controls15();
+    if (!isConn()) { toast('미리보기예요. 연결 후 다시 적용할 수 있어요'); return; }
     primeEdit();
     send(P.preset(cols, p.fx || 1, p.bri || 100, p.spd || 100), 'frame');
     send(P.pol(!!p.neg)); setPol(!!p.neg, false);
@@ -1415,11 +1515,20 @@
   function importText(txt) {
     try {
       const j = JSON.parse(txt);
-      const inc = (Array.isArray(j) ? j : j.presets || []).filter(validPreset);
+      const inc = (Array.isArray(j) ? j : j.presets || []).filter(validPreset).map(p=>{
+        const q={name:p.name.trim().slice(0,30),colors:{},base:{},levels:{},fx:PRESET_FX.some(f=>f.code===p.fx)?p.fx:1,bri:cl(Number(p.bri)||100),spd:cl(Number(p.spd)||100),neg:!!p.neg,star:!!p.star};
+        for(const d of DEVS){
+          q.colors[d]=String(p.colors[d]);
+          q.base[d]=colorOK(p.base?.[d])?p.base[d]:q.colors[d];
+          q.levels[d]=colorOK(p.base?.[d])?Math.max(5,cl(Number(p.levels?.[d])||100)):100;
+        }
+        return q;
+      }).filter(p=>p.name);
       if (!inc.length) throw new Error('불러올 수 있는 프리셋이 없어요.');
       const list = getPresets();
+      if(inc.some(p=>list.some(x=>x.name===p.name))&&!confirm('같은 이름의 프리셋을 덮어쓸까요?'))return;
       inc.forEach(p => { const i = list.findIndex(x => x.name === p.name); if (i >= 0) list[i] = p; else list.push(p); });
-      putPresets(list); renderPresetList();
+      if(!putPresets(list))throw Error('저장 공간을 확인하세요'); renderPresetList();
       toast(inc.length + '개를 불러왔어요');
       $('ioMsg').textContent = '이름이 같은 프리셋은 새 것으로 바꿨어요.';
     } catch (e) { $('ioMsg').textContent = '읽지 못했어요: ' + e.message; }
@@ -1443,8 +1552,13 @@
     syncRange('lvl', lv); $('lvlOut').textContent = lv;
     const hexSel = first ? rgbToHex(...base[first]) : null;
     markEdit(hexSel && [...sel].every(d => rgbToHex(...base[d]) === hexSel) ? hexSel : null);
+    const names=LEDS.filter(l=>sel.has(l.dev)).map(l=>l.part);
+    $('selInfo').textContent=names.length>2?names.length+'개 선택됨':names.join(' · ')||'LED를 눌러 고르세요';
+    if(hexSel){$('editHex').value=hexSel;$('editPick').value=hexSel}
+    if($('big').open) drawBig();
+
   }
-  const previewEdit = () => pushFrame(cur, pFx, +$('pBri').value, $('pName').value || '편집 중');
+  const previewEdit = () => pushFrame(cur, pFx, +$('pBri').value, $('pName').value || '편집 중',targets(),+$('pSpd').value);
   // 대칭 칩 + 부위 칩
   const mirrorChip = document.createElement('button'); mirrorChip.className = 'chip'; mirrorChip.textContent = '좌우 대칭';
   mirrorChip.onclick = () => { mirror = !mirror; mirrorChip.classList.toggle('on', mirror); toast(mirror ? '한쪽을 누르면 반대쪽도 같이 골라져요' : '대칭 선택을 껐어요'); };
@@ -1457,6 +1571,7 @@
   $('selNone').onclick = () => { sel.clear(); refreshEdit(); };
   function colorSel(h) {
     if (!sel.size) { toast('먼저 LED를 골라 주세요'); return; }
+    recent15(h);
     const rgb = hexToRgb(h);
     sel.forEach(d => { base[d] = rgb; cur[d] = scaled(rgb, levels[d]); });
     $('editPick').value = h; refreshEdit(); previewEdit();
@@ -1483,7 +1598,7 @@
   $('pSpd').oninput = e => { $('pSpdOut').textContent = e.target.value; send(P.spd(+e.target.value), 'spd'); };
 
   function openEditor(i) {
-    interrupt(); editIdx = i; sel.clear();
+    interrupt(); previous15=targets().map(k=>[k,snapshot(k)]); editIdx=i; sel.clear();
     const live = viewKit().live;
     const p = i >= 0 ? getPresets()[i] : null;
     DEVS.forEach(d => {
@@ -1491,22 +1606,23 @@
       levels[d] = p && p.levels ? p.levels[d] || 100 : 100;
       cur[d] = p ? scaled(base[d], levels[d]) : live[d].slice();
     });
-    const pb = p ? p.bri || 100 : +$('bri').value, ps = p ? p.spd || 100 : +$('spd').value;
+    const pb = p ? p.bri || 100 : viewKit().ui.bri, ps = p ? p.spd || 100 : viewKit().ui.spd;
     syncRange('pBri', pb); $('pBriOut').textContent = pb; syncRange('pSpd', ps); $('pSpdOut').textContent = ps;
-    setFx(p && p.fx ? p.fx : 1); setPPol(!!(p && p.neg));
+    setFx(p && p.fx ? p.fx : 1); setPPol(p?!!p.neg:viewKit().ui.neg);
     $('editTitle').textContent = p ? '프리셋 편집' : '새 프리셋';
     $('pName').value = p ? p.name : '';
     $('btnDelete').classList.toggle('hidden', !p); $('btnDelete').textContent = '삭제하기'; delete $('btnDelete').dataset.ok;
     $('editMsg').textContent = isConn() ? '바꾸는 대로 조명에 바로 보여요.' : '연결하지 않아도 만들고 저장할 수 있어요.';
     editing = true; show('presets'); refreshEdit(); showLive(cur, p ? p.name : '새 프리셋');
-    if (isConn()) { targets().forEach(k => k.lastSent = null); previewEdit(); }
+    begin15();
+    if (isConn()) { targets().forEach(k => k.lastSent = null); previewEdit();send(P.pol(pNeg)); }
   }
-  function closeEditor() { editing = false; show('presets'); }
+  function closeEditor(force=false) { if(force!==true && !leave15())return; editing = false; show('presets'); }
   $('btnBack').onclick = closeEditor;
   $('btnDelete').onclick = () => {
     const b = $('btnDelete');
     if (!b.dataset.ok) { b.dataset.ok = '1'; b.textContent = '한 번 더 누르면 삭제돼요'; setTimeout(() => { b.textContent = '삭제하기'; delete b.dataset.ok; }, 3000); return; }
-    const l = getPresets(); l.splice(editIdx, 1); putPresets(l); toast('삭제했어요'); closeEditor();
+    const l = getPresets(); l.splice(editIdx, 1); if(!putPresets(l)){toast('삭제를 저장하지 못했어요');return} toast('삭제했어요'); editing=false;previous15.forEach(([k,s])=>reapply(k,s));closeEditor(true);
   };
   $('btnSave').onclick = () => {
     const name = $('pName').value.trim();
@@ -1516,8 +1632,9 @@
     const colors = {}, b = {}, lv = {};
     DEVS.forEach(d => { colors[d] = rgbToHex(...cur[d]); b[d] = rgbToHex(...base[d]); lv[d] = levels[d]; });
     const entry = { name, colors, base: b, levels: lv, bri: +$('pBri').value, spd: +$('pSpd').value, fx: pFx, neg: pNeg };
+    if(editIdx>=0)entry.star=!!list[editIdx].star;
     if (editIdx >= 0) list[editIdx] = entry; else list.push(entry);
-    if (!putPresets(list)) toast('저장소가 막혀 있어요. JSON으로 백업해 두세요');
+    if(!putPresets(list)){ $('editMsg').textContent='저장 실패 · 브라우저 저장 공간을 확인하세요.';toast('저장하지 못했어요. 편집 내용을 유지합니다');return }
     editing = false; show('presets');
     applyPreset(entry); toast('저장했어요');
   };
@@ -1564,6 +1681,7 @@
         return o;
       } }
   ];
+  SHOWS.push(...newShows());
   let showSel = SHOWS[0], showA = [255, 255, 255], showB = [255, 0, 0], target = 'B', loop = true, timer = null, step = 0;
   const CHECK = '<span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
   const showRows = {};
@@ -1592,19 +1710,25 @@
   $('loopOn').onclick = () => { loop = true; $('loopOn').classList.add('on'); $('loopOff').classList.remove('on'); };
   $('loopOff').onclick = () => { loop = false; $('loopOff').classList.add('on'); $('loopOn').classList.remove('on'); };
   function tick() {
-    const n = showSel.len(loop);
-    if (!loop && step >= n) { pushFrame(showSel.frame(n - 1, showA, showB, true), 1, +$('bri').value, showSel.name, runKits); stopShow(); return; }
-    pushFrame(showSel.frame(loop ? step % n : step, showA, showB, false), 1, +$('bri').value, showSel.name + ' 재생 중', runKits);
-    step++;
+    const n=showSel.len(loop),end=!loop&&step>=n;
+    for(const k of runKits){
+      const accent=$('split').checked?hexToRgb($('tone'+k.i).value):showB;
+      const cols=showSel.frame(end?n-1:step%n,showA,accent,end,k.i);
+      pushFrame(cols,1,k.ui.bri,showSel.name+(end?'':' 재생 중'),[k]);
+      k.ui.kind='still';k.ui.fx=1;
+    }
+    if(end)stopShow();else step++;
   }
   function startShow() {
     stopShow(true); step = 0; markActive(null); runKits = targets();
+    resetSent(runKits);
     $('btnPlay').textContent = '정지하기'; $('btnPlay').classList.add('gray');
     tick(); timer = setInterval(tick, stepMs());
   }
   function stopShow(silent) {
     stopMusic(true);
     if (timer) { clearInterval(timer); timer = null; if (!silent) setLabel(showSel.name, runKits); }
+    if(ready15)runKits.forEach(k=>{if(k.ui.kind==='still')save15(k)});
     $('btnPlay').textContent = '재생하기'; $('btnPlay').classList.remove('gray');
   }
   $('btnPlay').onclick = () => timer ? stopShow() : startShow();
@@ -1843,8 +1967,10 @@
       catch (e) { mStarting = false; musicUI(); $('mMsg').textContent = micError(e); log('마이크 오류: ' + (e.name || '') + ' ' + (e.message || ''), 'err'); return; }
       mStarting = false;
     }
+    if(editing){src.stop();musicUI();return}
     stopShow(true); markActive(null); runKits = targets();
     resetM(); mSrc = src; mOn = true;
+    resetSent(runKits);runKits.forEach(k=>{k.ui.kind='still';k.ui.fx=1});
     musicUI(); sizeViz(); keepAwake();
     M.label = '라이트 쇼'; setLabel(M.label, runKits);
     if (!isConn(runKits)) toast('킷을 연결하면 조명도 같이 움직여요');
@@ -1858,6 +1984,7 @@
     const last = beatColor(); mSrc = null;
     musicUI(); cx.clearRect(0, 0, cv.width, cv.height);
     if (!silent) pushFrame(fill(last), 0x01, +$('bri').value, '라이트 쇼', runKits);
+    runKits.forEach(k=>save15(k));
   }
   $('btnMusic').onclick = () => mOn ? stopMusic() : startMusic('mic');
   $('btnDemo').onclick = () => startMusic('demo');
@@ -1883,6 +2010,368 @@
   markMusic('#ff0000');
   $('mSens').oninput = e => { mSens = +e.target.value; $('mSensOut').textContent = e.target.value; };
 
+  // UI state is separate from BLE transport. Keep one snapshot per slot.
+  const key15='tino.mgex.ui15.', read15=(key,def)=>{try{return JSON.parse(store.get(key15+key))??def}catch{return def}};
+  const put15=(key,v)=>store.set(key15+key,JSON.stringify(v));
+  const colorOK=h=>typeof h==='string'&&/^#[a-f0-9]{6}$/i.test(h);
+  const button15=(root,title,fn,cls='micro')=>{
+    const b=document.createElement('button');b.textContent=title;b.className=cls;b.onclick=fn;root.append(b);return b;
+  };
+  const pairMaps=['mapA','mapB'].map(id=>createMap($(id)));
+  let bigEdit=false,bigIndex=0;
+  const bigDraw=createMap($('bigMap'),d=>{if(bigEdit)$('editMap').querySelectorAll('.led')[LEDS.findIndex(l=>l.dev===d)].click()});
+  const defaults=()=>({kind:'mode',code:1,color:'#ffffff',bri:100,spd:100,neg:false,fx:1});
+  const snapshot=k=>({ui:{...k.ui},live:clone(k.live),label:k.label,device:k.device?.id||k.saved?.device||null});
+  function save15(k){
+    if(editing&&targets().includes(k))return;
+    k.saved=snapshot(k);
+    if(!put15('slot'+k.i,k.saved)&&!k.storageWarn){toast('조명 상태를 이 창에서만 기억해요');k.storageWarn=true}
+  }
+  function load15(k,s){
+    k.ui={...defaults(),...s.ui};k.live=clone(s.live);k.label=s.label;
+  }
+  function draw15(){
+    const dual=dualOpen;
+    $('liveMap').classList.toggle('hidden',dual);$('both15').classList.toggle('hidden',!dual);
+    $('scope15').textContent=aim==='sync'?'싱크 '+connCount()+'/2':kname(kits[aim]);
+    $('liveMap').style.setProperty('--brightness',viewKit().ui.bri/100);
+    $('pipMap').style.setProperty('--brightness',viewKit().ui.bri/100);
+    kits.forEach((k,i)=>{
+      if(dual){
+        const id=i?'B':'A';
+        pairMaps[i](k.live); $('map'+id).style.setProperty('--brightness',k.ui.bri/100);
+        $('name'+id).textContent=(aim==='sync'||aim===i?'● ':'')+kname(k);
+        $('stat'+id).textContent=(k.writeChar?'연결 · ':'미리보기 · ')+k.label;
+      }
+      $('toneName'+i).textContent=kname(k);
+    });
+    if($('big').open)drawBig();
+  }
+  function controls15(){
+    const u=viewKit().ui;
+    for(const id of ['bri','spd']){syncRange(id,u[id]);$(id+'Out').textContent=u[id]}
+    setPol(u.neg,false);
+    curColor=hexToRgb(u.color);curFx=u.kind==='mode'?u.code:null;
+    markMain(u.color);placeMarker(u.color);$('customPick').value=$('mainHex').value=u.color;
+    markActive(fxBtns[curFx]);
+    if(u.kind==='scene'){
+      const list=SC_RAINBOW.some(m=>m.code===u.code)?SC_RAINBOW:SC_TRI;
+      $(list===SC_TRI?'scenesTri':'scenesRainbow').children[list.findIndex(m=>m.code===u.code)]?.classList.add('on')
+    }
+    if(ready15)draw15();
+    activePreset=u.kind==='preset'?u.preset:null;
+    if(tab==='presets'&&!editing)renderPresetList();
+  }
+  function adjustments(k){
+    if(k.ui.bri!==100)kitSend(k,P.bri(k.ui.bri),'bri');
+    if(k.ui.spd!==100)kitSend(k,P.spd(k.ui.spd),'spd');
+  }
+  function rememberMode(changes){
+    targets().forEach(k=>{Object.assign(k.ui,changes);adjustments(k);save15(k)});
+  }
+  function reapply(k,s){
+    if(!s)return;
+    load15(k,s);resetSent([k]);
+    const u=k.ui;
+    if(k.writeChar){
+      if(u.kind==='mode'||u.kind==='scene'){
+        kitSend(k,u.kind==='mode'?P.mode(u.code,hexToRgb(u.color)):P.scene(u.code),'fx');
+        adjustments(k)
+      }else{
+        primeEdit([k]);kitSend(k,P.preset(k.live,u.fx||1,u.bri,u.spd),'frame');k.lastSent=clone(k.live)
+      }
+      kitSend(k,P.pol(u.neg));
+    }
+    renderMap();if(!editing)controls15()
+  }
+  function watch15(){
+    // Observe the existing connection indicators without replacing any BLE callback.
+    kits.forEach(k=>{
+      let was=false;
+      new MutationObserver(()=>{
+        const connected=!!k.writeChar;
+        if(was===connected)return;
+        was=connected;renderMap();
+        if(!connected||!$('restore15').checked||!k.saved||(editing&&targets().includes(k))||((timer||mOn)&&runKits.includes(k)))return;
+        if(k.saved.device && k.saved.device!==k.device?.id){toast('다른 기기예요. 설정에서 직접 적용하세요');return}
+        if(!k.saved.device){toast('설정에서 미리보기 조명을 적용할 수 있어요');return}
+        reapply(k,k.saved)
+      }).observe($('kb'+k.i),{attributes:true,attributeFilter:['data-st']});
+    });
+    new MutationObserver(records=>{
+      for(const r of records)for(const n of r.addedNodes)
+        if(n.classList?.contains('err')&&n.textContent.includes('전송 실패')){
+          $('alert15').hidden=false;
+          kits.forEach(k=>{if(n.textContent.includes(kname(k)+' 전송 실패'))k.failed=true})
+        }
+    }).observe($('log'),{childList:true});
+    $('resend').onclick=()=>{
+      $('alert15').hidden=true;
+      if(editing){targets().forEach(k=>k.lastSent=null);previewEdit();send(P.pol(pNeg));return}
+      for(const k of kits)if(k.failed){
+        k.failed=false;
+        if((timer||mOn)&&runKits.includes(k))k.lastSent=null;
+        else if(k.writeChar)reapply(k,snapshot(k));else toast(kname(k)+' 연결을 확인하세요')
+      }
+    }
+  }
+  function power(ks,on){
+    interrupt(ks);
+    for(const k of ks){
+      if(on){
+        const prior=k.ui.kind==='off'?k.beforeOff:snapshot(k);
+        if(prior&&DEVS.some(d=>prior.live[d].some(Boolean)))reapply(k,prior);
+        else reapply(k,{ui:defaults(),live:fill([255,255,255]),label:'전체 점등'});
+      }else{
+        if(k.ui.kind!=='off'){k.beforeOff=(editing&&previous15.find(([slot])=>slot===k)?.[1])||snapshot(k);put15('on'+k.i,k.beforeOff)}
+        reapply(k,{ui:{...k.ui,kind:'off',fx:1},live:fill([0,0,0]),label:'소등'})
+      }
+      if(editing&&targets().includes(k)){
+        k.saved=snapshot(k);put15('slot'+k.i,k.saved);
+        previous15=previous15.map(([slot,state])=>[slot,slot===k?k.saved:state])
+      }else save15(k)
+    }
+    if(!isConn(ks))toast('미리보기 · 기체를 연결하면 제어할 수 있어요')
+  }
+  function newShows(){
+    const black=[0,0,0],red=[255,0,0],green=[0,255,60];
+    const wave=(n)=>.5-.5*Math.cos(2*Math.PI*n);
+    const spec=(id,name,desc,n,fn)=>({id,name,desc,len:()=>n,frame:(t,a,b,end,i)=>fn(t,b,i)});
+    const order=(list,t,b,off=false)=>{
+      const c=fill(off?b:black);list.slice(0,t).forEach(d=>c[d]=off?black:b);return c
+    };
+    return [
+      spec('boot','SYSTEM BOOT','머리부터 발끝까지 순차 점등',21,(t,b)=>order([...ORDER].reverse(),t,b)),
+      spec('ntd','NT-D','가슴에서 전신으로 퍼지는 레드',21,t=>order([14,10,9,13,15,11,17,8,7,16,12,4,3,5,2,6,1],t,red)),
+      spec('rise','AWAKENING','레드에서 그린으로 부드럽게 전환',30,t=>fill(mix(red,green,t/29))),
+      spec('heart','PSYCHO FRAME','두 번씩 뛰는 심장 박동',16,(t,b)=>fill(scaled(b,[20,48,100,58,23,44,80,45,23,17,14,12,11,11,12,16][t]))),
+      spec('boost','OVERDRIVE','점점 빨라지고 밝아지는 펄스',36,(t,b)=>fill(scaled(b,10+90*(t/35)*(.35+.65*wave(5.5*(t/35)**2))))),
+      spec('echo','RESONANCE','두 기체가 번갈아 밝아지는 공명',24,(t,b,i)=>fill(scaled(b,10+90*wave(t/24+i/2)))),
+      spec('alternate','교차 점등','두 기체를 번갈아 켜고 끄기',16,(t,b,i)=>fill((t<8)===(i===0)?b:black)),
+      spec('down','SHUTDOWN','발끝에서 머리까지 순차 소등',20,(t,b)=>order(ORDER,t,b,true))
+    ]
+  }
+  function drawBig(){
+    $('bigInfo').textContent=bigEdit?$('selInfo').textContent:kname(kits[bigIndex])+' · '+kits[bigIndex].label;
+    $('bigMap').style.setProperty('--brightness',(bigEdit?+$('pBri').value:kits[bigIndex].ui.bri)/100);
+    bigDraw(bigEdit?cur:kits[bigIndex].live,bigEdit?sel:null)
+  }
+  function zoom15(edit,i=viewKit().i){
+    bigEdit=edit;bigIndex=i;
+    $('bigTools').hidden=!edit;$('bigKits').classList.toggle('hidden',edit||!dualOpen);
+    $('bigKits').replaceChildren();
+    if(!edit&&dualOpen)kits.forEach(k=>button15($('bigKits'),kname(k),()=>{bigIndex=k.i;drawBig()}));
+    drawBig();$('big').showModal()
+  }
+  function hit15(id){
+    const map=$(id);
+    map.addEventListener('click',e=>{
+      if(e.target.closest('button')||id==='bigMap'&&!bigEdit)return;
+      const buttons=[...map.querySelectorAll('button')];
+      let dist=23,near=null;
+      for(const b of buttons){const r=b.getBoundingClientRect(),d=Math.hypot(r.left+r.width/2-e.clientX,r.top+r.height/2-e.clientY);if(d<dist){dist=d;near=b}}
+      if(near){e.stopPropagation();near.click()}
+    })
+  }
+  let recentTimer;
+  function recent15(h){
+    if(!colorOK(h))return;
+    clearTimeout(recentTimer);recentTimer=setTimeout(()=>{
+      const list=[h,...read15('recent',[]).filter(x=>x!==h)].slice(0,7);
+      put15('recent',list);swatches15(list)
+    },180)
+  }
+  function swatches15(list){
+    for(const [id,fn] of [['main',setColor],['edit',colorSel]]){
+      const root=$(id+'Recent');root.replaceChildren();
+      for(const h of list.filter(colorOK)){
+        const b=button15(root,'',()=>fn(h),'');b.style.background=h;b.title=h;b.setAttribute('aria-label','최근 색 '+h)
+      }
+    }
+  }
+  function inputs15(){
+    for(const [id,fn] of [['main',setColor],['edit',colorSel]]){
+      $(id==='main'?'customPick':'editPick').parentElement.insertAdjacentHTML('afterend','<div class="line15"><input type="text" class="input" maxlength="7" aria-label="HEX 색상" placeholder="#FF0000" id="'+id+'Hex"><button id="'+id+'Apply">HEX 적용</button></div><div class="swatches" id="'+id+'Recent"></div>');
+      const el=$(id+'Hex');
+      $(id+'Apply').onclick=()=>{const h='#'+el.value.trim().replace(/^#/,'');if(!colorOK(h))return toast('색상을 6자리로 입력하세요');fn(h)};
+      el.onkeydown=e=>{if(e.key==='Enter')$(id+'Apply').click()}
+    }
+    swatches15(read15('recent',[]));
+    for(const id of ['bri','spd','pBri','pSpd','lvl','showSpd']){
+      const el=$(id),row=document.createElement('div');row.className='stepper';el.before(row);
+      for(const sign of [-1,1]){
+        if(sign===1)row.append(el);
+        const b=button15(row,sign<0?'−':'+',()=>{el.value=+el.value+sign;el.dispatchEvent(new Event('input',{bubbles:true}))});
+        b.setAttribute('aria-label',document.querySelector('label[for="'+id+'"]').textContent+(sign===1?' 올리기':' 내리기'))
+      }
+    }
+  }
+  // Preset editing. Capture changes after the original controls finish updating.
+  let history15=[],cursor15=0,initial15='',previous15=[],lastMove='',lastTime=0;
+  function capture15(){
+    return JSON.stringify({b:base,l:levels,f:pFx,n:pNeg,v:$('pBri').value,s:$('pSpd').value,name:$('pName').value})
+  }
+  function historyUI(){
+    $('undo').disabled=$('bigUndo').disabled=cursor15<=0;
+    $('redo').disabled=cursor15>=history15.length-1
+  }
+  function begin15(){
+    $('editMap').style.setProperty('--brightness',$('pBri').value/100);
+    initial15=capture15();history15=[initial15];cursor15=0;lastMove='';historyUI()
+  }
+  function change15(key=''){
+    if(!editing)return;
+    const state=capture15();
+    if(history15[cursor15]===state)return;
+    history15.splice(cursor15+1);
+    if(key&&lastMove===key&&cursor15>0&&Date.now()-lastTime<450)history15[cursor15]=state;
+    else {history15.push(state);if(history15.length>60)history15.shift();cursor15=history15.length-1}
+    lastMove=key;lastTime=Date.now();historyUI()
+  }
+  function fullEdit(){
+    for(const d of DEVS)cur[d]=scaled(base[d],levels[d]);
+    refreshEdit();targets().forEach(k=>k.lastSent=null);previewEdit();send(P.pol(pNeg))
+  }
+  function move15(offset){
+    const state=history15[cursor15+offset];if(!state)return;
+    cursor15+=offset;lastMove='';
+    const v=JSON.parse(state);
+    Object.assign(base,v.b);Object.assign(levels,v.l);setFx(v.f);setPPol(v.n);
+    for(const [id,num] of [['pBri',v.v],['pSpd',v.s]]){syncRange(id,num);$(id+'Out').textContent=num}
+    $('editMap').style.setProperty('--brightness',v.v/100);
+    $('pName').value=v.name;fullEdit();historyUI()
+  }
+  function leave15(){
+    if(capture15()!==initial15&&!confirm('저장하지 않은 변경사항을 버리고 나갈까요?'))return false;
+    editing=false;
+    previous15.forEach(([k,s])=>reapply(k,s));
+    return true
+  }
+  function presetTools(root,list,i){
+    const bar=document.createElement('div');bar.className='pTools';root.append(bar);
+    const p=list[i];
+    const commit=()=>{
+      if(!putPresets(list))return toast('저장 공간을 확인하세요');
+      renderPresetList();favorites15()
+    };
+    button15(bar,p.star?'★ 즐겨찾기':'☆ 즐겨찾기',()=>{p.star=!p.star;commit()}).classList.toggle('active',!!p.star);
+    button15(bar,'복제',()=>{
+      let n=1,name;
+      do{name=p.name.slice(0,21)+' 복사 '+n++}while(list.some(x=>x.name===name));
+      list.splice(i+1,0,{...p,name,star:false});commit()
+    });
+    for(const d of [-1,1]){
+      const b=button15(bar,d<0?'↑':'↓',()=>{[list[i],list[i+d]]=[list[i+d],list[i]];commit()});
+      b.disabled=!list[i+d];b.setAttribute('aria-label',d<0?'위로 이동':'아래로 이동')
+    }
+  }
+  function favorites15(){
+    const box=$('favorites');box.replaceChildren();
+    for(const name of read15('effects',[])){
+      const b=[...document.querySelectorAll('.mode')].find(b=>b.textContent===name);
+      if(b)button15(box,'★ '+name,()=>b.click())
+    }
+    for(const p of getPresets().filter(p=>p.star))button15(box,'★ '+p.name,()=>applyPreset(p))
+  }
+  function favEffect15(){
+    const active=document.querySelector('.mode.on');
+    if(!active)return toast('먼저 효과나 씬을 선택하세요');
+    const name=active.textContent,list=read15('effects',[]),has=list.includes(name);
+    put15('effects',has?list.filter(x=>x!==name):[name,...list]);favorites15();toast(has?'즐겨찾기 해제':'컬러 상단에 추가했어요')
+  }
+  let sleepJob=null;
+  function sleepStatus(){
+    const j=sleepJob;
+    $('sleepText').textContent=j?j.ks.map(kname).join(' · ')+' / '+new Date(j.end).toLocaleTimeString('ko-KR')+' 소등 예정':'예약 대상 · '+targets().map(kname).join(' / ');
+    $('cancelSleep').disabled=!j;
+    $('schedule').textContent=j?'예약 변경':'예약';
+    $('clock').textContent=j?Math.max(1,Math.ceil((j.end-Date.now())/60000))+'분 남음':'타이머'
+  }
+  function cancelJob(){
+    if(sleepJob?.fading)for(const k of sleepJob.ks)kitSend(k,P.bri(k.ui.bri),'bri');
+    sleepJob=null;sleepStatus()
+  }
+  function sleepTick(){
+    const j=sleepJob;if(!j)return;
+    const left=Math.ceil((j.end-Date.now())/1000);sleepStatus();
+    if(left<=0){
+      sleepJob=null;
+      power(j.ks,false);sleepStatus();toast(j.ks.every(k=>k.writeChar)?'소등 명령을 보냈어요':'예약 종료 · 연결이 끊긴 기체를 확인하세요');return
+    }
+    if(j.fade&&left<=10&&j.last!==left){
+      if(!j.fading)interrupt(j.ks);
+      j.fading=true;j.last=left;
+      for(const k of j.ks)kitSend(k,P.bri(k.ui.bri*left/11),'bri')
+    }
+  }
+  function book15(min){
+    if(!Number.isInteger(min)||min<1||min>1440){$('sleepText').textContent='1~1440분 사이의 정수를 입력하세요';return}
+    cancelJob();sleepJob={ks:[...targets()],end:Date.now()+min*60000,fade:$('fade15').checked};
+    sleepStatus();$('sleep15').close();toast(min+'분 뒤 선택한 기체가 꺼져요')
+  }
+  function init15(){
+    inputs15();
+    for(const k of kits){
+      k.ui=defaults();k.saved=read15('slot'+k.i,null);k.beforeOff=read15('on'+k.i,null);
+      if(k.saved)load15(k,k.saved);
+    }
+    $('restore15').checked=read15('restore',false);
+    $('restore15').onchange=()=>put15('restore',$('restore15').checked);
+    $('restoreNow').onclick=()=>{
+      const ks=targets().filter(k=>k.saved);if(!ks.length)return toast('기억한 조명이 없어요');
+      interrupt(ks);ks.forEach(k=>reapply(k,k.saved));toast(isConn(ks)?'저장된 조명을 적용했어요':'미리보기로 불러왔어요')
+    };
+    for(const id of ['bri','spd'])$(id).addEventListener('input',()=>targets().forEach(k=>{k.ui[id]=+$(id).value;save15(k)}));
+    for(const id of ['polPos','polNeg'])$(id).addEventListener('click',()=>targets().forEach(k=>{k.ui.neg=id==='polNeg';save15(k)}));
+    $('bri').addEventListener('input',draw15);
+    $('pBri').addEventListener('input',()=>$('editMap').style.setProperty('--brightness',$('pBri').value/100));
+    $('btnSaveNames').addEventListener('click',renderMap);
+    for(const id of ['lightOn','lightOff'])$(id).onclick=()=>{
+      if(editing){toast('편집을 마친 뒤 전체 조명을 제어하세요');return}
+      if(sleepJob?.ks.some(k=>targets().includes(k)))cancelJob();
+      power(targets(),id==='lightOn')
+    };
+    $('liveCard').onclick=e=>zoom15(false,e.target.closest('#mapB')?1:e.target.closest('#mapA')?0:viewKit().i);
+    $('editStage').onclick=e=>{if(!e.target.closest('.led'))zoom15(true)};
+    $('exitBig').onclick=()=>$('big').close();hit15('editMap');hit15('bigMap');
+    palette($('bigPalette'),colorSel);$('bigNone').onclick=()=>$('selNone').click();$('bigOff').onclick=()=>$('selOff').click();
+    $('undo').onclick=$('bigUndo').onclick=()=>move15(-1);$('redo').onclick=()=>move15(1);
+    for(const side of ['L','R'])$('copy'+side).onclick=()=>{
+      const src=side==='L'?G.left:G.right;
+      for(const d of src){base[MIRROR[d]]=base[d].slice();levels[MIRROR[d]]=levels[d]}
+      fullEdit();change15();toast('반대쪽에 색과 밝기를 복사했어요')
+    };
+    for(const el of [$('view-edit'),$('big')]){
+      el.addEventListener('input',e=>change15(e.target.id));
+      el.addEventListener('click',()=>change15())
+    }
+    window.addEventListener('beforeunload',e=>{if(editing&&capture15()!==initial15){e.preventDefault();e.returnValue=''}});
+    for(const id of ['view-color','view-scene']){
+      const el=document.createElement('div');el.className='tools';
+      $(id).append(el);button15(el,'☆ 선택한 효과·씬 즐겨찾기 전환',favEffect15)
+    }
+    for(const id of ['split','tone0','tone1']){
+      const el=$(id),prop=id==='split'?'checked':'value';
+      el[prop]=read15(id,el[prop]);el.onchange=()=>put15(id,el[prop])
+    }
+    for(const [name,a,b] of [['기본','#ff173e','#ffb000'],['각성','#00ff67','#ff6000'],['공명','#008aff','#a000ff']]){
+      button15($('duoLooks'),name,()=>{
+        for(const [id,v] of [['tone0',a],['tone1',b],['split',true]]){
+          $(id)[id==='split'?'checked':'value']=v;put15(id,v)
+        }
+      })
+    }
+    $('clock').onclick=()=>{sleepStatus();$('sleep15').showModal()};
+    $('closeSleep').onclick=()=>$('sleep15').close();
+    $('cancelSleep').onclick=()=>{cancelJob();$('sleep15').close()};
+    for(const m of [15,30,60,120])button15($('durations'),m+'분',()=>book15(m));
+    $('schedule').onclick=()=>book15(+$('minutes').value);
+    setInterval(sleepTick,1000);document.addEventListener('visibilitychange',sleepTick);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&(timer||mOn))runKits.forEach(save15)});
+    window.addEventListener('pagehide',()=>{if(timer||mOn)runKits.forEach(save15)});
+    ready15=true;watch15();controls15();renderMap();favorites15();
+  }
+
   // ================= 시작 =================
   if (!hasBT) {
     const w = $('supportWarn'); w.classList.remove('hidden');
@@ -1893,6 +2382,7 @@
   document.querySelectorAll('input[type=range]').forEach(paintRange);
   renderStatus();
   showLive(fill([255, 255, 255]), '미리보기', kits);
+  init15();
   autoConnect();
 })();
 </script>
