@@ -508,6 +508,17 @@
   #big .palette{padding:8px 0}
   .list .pTools{border-bottom:1px solid var(--line)}
   @media(min-width:700px) and (max-height:780px){.side{position:static}}
+
+  .kitheading{display:flex;justify-content:space-between;align-items:center}
+  #rename16{display:inline-flex;align-items:center;gap:6px;color:var(--cyan);font-size:13px;padding:9px 2px 9px 12px}
+  #names16{width:min(92vw,390px);margin:auto;padding:22px;border:1px solid #315268;border-radius:14px;background:#081322;color:var(--text)}
+  #names16::backdrop{background:#010509cf}
+  #names16 h2{margin:0 0 14px}
+  #names16 label{display:block;font-size:13px;margin:15px 0 7px;color:var(--cyan)}
+  #names16 label[for="alias1"]{color:#ff9adf}
+  #names16 .tools{justify-content:flex-end;margin:18px 0 0}
+  #names16 #commit16{color:#03111a;background:var(--cyan);min-width:86px}
+  #names16 button{min-height:40px}
 </style>
 </head>
 <body>
@@ -536,7 +547,8 @@
       <p id="heroSub">킷 전원을 켜고 파란 불이 깜빡일 때 연결하기를 누르세요</p>
     </div>
     <div class="kitwrap" id="kitWrap">
-      <button class="kittoggle" id="kitToggle" role="switch" aria-checked="false"><span>여러 킷 연결</span><i aria-hidden="true"></i></button>
+      <div class="kitheading"><button class="kittoggle" id="kitToggle" role="switch" aria-checked="false"><span>여러 킷 연결</span><i aria-hidden="true"></i></button>
+      <button id="rename16" aria-haspopup="dialog"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 14 2 18 6 7 17 2 18Z M11 5 15 9"/></svg>킷 이름 수정</button></div>
       <div class="kitbar" id="kitbar" role="tablist" aria-label="조정할 킷">
         <button class="kb k0" id="kb0" data-st="off"><i class="dot"></i><span class="kn">킷 1</span></button>
         <button class="kb k1" id="kb1" data-st="off"><i class="dot"></i><span class="kn">킷 2</span></button>
@@ -782,6 +794,15 @@
 </main>
 
 <div class="pip" id="pip" aria-label="전신 미리보기"><div class="map" id="pipMap"></div></div>
+<dialog id="names16" aria-labelledby="namesTitle16">
+  <form id="renameForm">
+    <h2 id="namesTitle16">킷 이름 수정</h2>
+    <label for="alias0">킷 1</label><input class="input" id="alias0" maxlength="12" placeholder="예: 유니콘" autocomplete="off">
+    <label for="alias1">킷 2</label><input class="input" id="alias1" maxlength="12" placeholder="예: 밴시" autocomplete="off">
+    <p class="legend15">각각 12자까지 입력할 수 있어요. 비워 두면 기본 이름으로 돌아가요.</p>
+    <div class="tools"><button type="button" id="cancel16">취소</button><button type="submit" id="commit16">저장</button></div>
+  </form>
+</dialog>
 <dialog id="big"><div class="line15"><span id="bigInfo"></span><button id="exitBig">닫기</button></div><div class="map" id="bigMap"></div><div id="bigTools"><div class="palette" id="bigPalette"></div><div class="tools"><button id="bigNone">선택 해제</button><button id="bigOff">선택 끄기</button><button id="bigUndo">실행 취소</button></div></div><div id="bigKits" class="tools"></div></dialog>
 <dialog id="sleep15" style="margin:auto;background:#081324;color:#eaf7ff;border:1px solid #305569;border-radius:16px;width:min(92vw,400px);padding:20px">
 <h2>자동 소등</h2><p id="sleepText" class="cap"></p><div class="tools" id="durations"></div>
@@ -1266,8 +1287,11 @@
     <path fill="rgba(29,157,188,.11)" stroke="rgba(75,239,255,.92)" stroke-width="5" stroke-linejoin="round" d="
     M527,164 547,164 561,175 572,191 705,91 586,221 594,225 594,258 584,265 579,280 564,291 564,322 585,325 607,306 637,306 653,308 683,285 728,135 751,140 715,265 761,249 824,244 836,261 825,278 839,272 826,322 813,328 797,390 774,403 769,416 752,425 772,457 783,458 795,500 810,515 823,466 811,457 827,410 854,395 869,427 866,451 892,519 916,534 929,578 920,598 926,614 895,670 877,679 883,712 849,751 813,754 795,739 819,705 831,691 800,680 789,647 762,560 764,539 749,512 729,499 712,449 685,461 678,477 651,493 632,548 652,547 657,529 695,589 714,697 695,724 682,725 704,805 720,817 729,854 746,870 763,924 777,965 788,974 787,1006 802,1054 802,1081 791,1083 811,1140 829,1187 847,1257 856,1261 851,1274 881,1329 871,1337 921,1401 936,1401 969,1454 978,1481 939,1497 801,1473 751,1385 741,1436 705,1446 670,1429 661,1352 672,1325 663,1308 684,1279 665,1254 648,1127 633,1261 619,1277 617,1041 606,1007 602,981 607,919 603,890 610,854 606,821 586,751 567,739 527,801 487,739 468,751 448,821 444,854 451,890 447,919 452,981 448,1007 437,1041 435,1277 421,1261 406,1127 389,1254 370,1279 391,1308 382,1325 393,1352 384,1429 349,1446 313,1436 303,1385 253,1473 115,1497 76,1481 85,1454 118,1401 133,1401 183,1337 173,1329 203,1274 198,1261 207,1257 225,1187 243,1140 263,1083 252,1081 252,1054 267,1006 266,974 277,965 291,924 308,870 325,854 334,817 350,805 372,725 359,724 340,697 359,589 397,529 402,547 422,548 403,493 376,477 369,461 342,449 325,499 305,512 290,539 292,560 265,647 254,680 223,691 235,705 259,739 241,754 205,751 171,712 177,679 159,670 128,614 134,598 125,578 138,534 162,519 188,451 185,427 200,395 227,410 243,457 231,466 244,515 259,500 271,458 282,457 302,425 285,416 280,403 257,390 241,328 228,322 215,272 229,278 218,261 230,244 293,249 339,265 303,140 326,135 371,285 401,308 417,306 447,306 469,325 490,322 490,291 475,280 470,265 460,258 460,225 468,221 349,91 482,191 493,175 507,164Z"/>
   </svg>`;
+  const KIT2_PATH = 'M527,164 546,164 562,178 574,191 616,154 612,169 708,90 589,222 602,220 595,259 583,263 584,280 564,291 564,322 585,325 607,306 637,306 653,308 683,285 728,135 751,140 715,265 765,239 857,207 838,264 859,251 827,332 813,338 807,385 789,376 781,410 752,425 772,457 783,458 795,500 810,515 823,466 814,449 865,374 863,434 884,415 882,461 908,517 918,510 938,567 927,587 943,578 928,623 904,663 877,679 883,712 849,751 813,754 795,739 819,705 831,691 800,680 789,647 762,560 764,539 749,512 729,499 712,449 685,461 678,477 651,493 632,548 652,547 657,529 695,589 714,697 695,724 682,725 704,805 720,817 734,838 764,832 758,884 780,924 774,944 803,958 795,996 815,1052 810,1087 791,1083 811,1140 838,1173 849,1161 856,1230 872,1260 851,1274 881,1329 871,1337 921,1401 936,1401 969,1454 978,1481 939,1497 801,1473 751,1385 741,1436 705,1446 670,1429 661,1352 672,1325 663,1308 684,1279 665,1254 648,1127 633,1261 619,1277 617,1041 606,1007 602,981 607,919 603,890 610,854 606,821 586,751 567,739 527,801 487,739 468,751 448,821 444,854 451,890 447,919 452,981 448,1007 437,1041 435,1277 421,1261 406,1127 389,1254 370,1279 391,1308 382,1325 393,1352 384,1429 349,1446 313,1436 303,1385 253,1473 115,1497 76,1481 85,1454 118,1401 133,1401 183,1337 173,1329 203,1274 182,1260 198,1230 205,1161 216,1173 243,1140 263,1083 244,1087 239,1052 259,996 251,958 280,944 274,924 296,884 290,832 320,838 334,817 350,805 372,725 359,724 340,697 359,589 397,529 402,547 422,548 403,493 376,477 369,461 342,449 325,499 305,512 290,539 292,560 265,647 254,680 223,691 235,705 259,739 241,754 205,751 171,712 177,679 150,663 126,623 111,578 127,587 116,567 136,510 146,517 172,461 170,415 191,434 189,374 240,449 231,466 244,515 259,500 271,458 282,457 302,425 273,410 265,376 247,385 241,338 227,332 195,251 216,264 197,207 289,239 339,265 303,140 326,135 371,285 401,308 417,306 447,306 469,325 490,322 490,291 470,280 471,263 459,259 452,220 465,222 346,90 442,169 438,154 480,191 492,178 508,164Z';
   function createMap(el, onTap) {
     el.insertAdjacentHTML('afterbegin', SILHOUETTE);
+    const outline=el.querySelector('svg path'), standard=outline.getAttribute('d');
+    let shown=0;
     const els = {};
     LEDS.forEach(l => {
       const b = document.createElement('button');
@@ -1276,7 +1300,14 @@
       if (onTap) b.onclick = () => onTap(l.dev); else { b.tabIndex = -1; b.style.pointerEvents = 'none'; }
       els[l.dev] = b; el.appendChild(b);
     });
-    return (cols, picked) => DEVS.forEach(d => {
+    return (cols, picked) => {
+      const slot = el.id==='mapB' ? 1 : el.id==='mapA' ? 0 :
+        el.id==='bigMap' && !bigEdit ? bigIndex : viewKit().i;
+      if(shown!==slot){
+        outline.setAttribute('d',slot===1?KIT2_PATH:standard);
+        shown=slot;
+      }
+      DEVS.forEach(d => {
       const c = cols[d], h = rgbToHex(...c), lit = Math.max(...c) > 8;
       const m = Math.max(...c), n = Math.min(...c), st = els[d].style;
       st.setProperty('--c', h); st.setProperty('--a', (m / 255).toFixed(2));
@@ -1284,7 +1315,8 @@
       st.setProperty('--edge', m && (m - n) / m < .2 ? '#8fe6ff' : h);
       els[d].classList.toggle('lit', lit);
       els[d].classList.toggle('picked', !!(picked && picked.has(d)));
-    });
+      });
+    };
   }
   kits.forEach(k => k.live = fill([255, 255, 255]));
   let ready15 = false;
@@ -2325,7 +2357,18 @@
     for(const id of ['polPos','polNeg'])$(id).addEventListener('click',()=>targets().forEach(k=>{k.ui.neg=id==='polNeg';save15(k)}));
     $('bri').addEventListener('input',draw15);
     $('pBri').addEventListener('input',()=>$('editMap').style.setProperty('--brightness',$('pBri').value/100));
-    $('btnSaveNames').addEventListener('click',renderMap);
+    $('btnSaveNames').addEventListener('click',()=>{fillNames();renderMap();sleepStatus()});
+    $('rename16').onclick=()=>{
+      kitNames.forEach((n,i)=>$('alias'+i).value=n===DEF_NAMES[i]?'':n);
+      $('names16').showModal();
+    };
+    $('cancel16').onclick=()=>$('names16').close();
+    $('renameForm').onsubmit=e=>{
+      e.preventDefault();
+      for(const i of [0,1])$('kitName'+i).value=$('alias'+i).value;
+      $('btnSaveNames').click();
+      $('names16').close();toast($('nameMsg').textContent)
+    };
     for(const id of ['lightOn','lightOff'])$(id).onclick=()=>{
       if(editing){toast('편집을 마친 뒤 전체 조명을 제어하세요');return}
       if(sleepJob?.ks.some(k=>targets().includes(k)))cancelJob();
